@@ -158,9 +158,9 @@ button:disabled{opacity:.35;cursor:default}
   <div class="nums" id="nums"></div>
   <div class="glass adv">
     <h2><svg class="ic"><use href="#i-box"/></svg>The year in 3D</h2>
-    <p class="sub">Each block is the stock left at month end. Small cubes are deliveries arriving that month.</p>
+    <p class="sub">Each block is the stock left at the end of that month. The number on top is the quantity.</p>
     <div style="overflow-x:auto"><div id="sky" class="sky" style="min-width:600px"></div></div>
-    <div class="lg" style="margin-top:8px"><span><i class="sw" style="background:#36e0b6"></i>Safe</span><span><i class="sw" style="background:#ffc857"></i>Under safety cover</span><span><i class="sw" style="background:#ff6b6b"></i>Stock-out</span><span><i class="sw" style="background:#5aa2ff"></i>Confirmed delivery</span><span><i class="sw" style="background:#ff9a57"></i>Not confirmed</span><span><i class="sw" style="background:#e9eefc"></i>Not ordered</span></div>
+    <div class="lg" style="margin-top:8px"><span><i class="sw" style="background:#36e0b6"></i>Safe</span><span><i class="sw" style="background:#ffc857"></i>Under safety cover</span><span><i class="sw" style="background:#ff6b6b"></i>Out of stock</span></div>
   </div>
   <div class="glass adv">
     <h2><svg class="ic"><use href="#i-clock"/></svg>How long does the stock last?</h2>
@@ -587,10 +587,8 @@ function skyline(m,W,H){var p=project(m),n=m.n,ci=curIdx(m),base=H-40,bw=(W-30)/
   s+='<g class="b" style="animation-delay:'+(i*45)+'ms"><rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" fill="'+st[0]+'"/>'+
    '<polygon points="'+x.toFixed(1)+','+y.toFixed(1)+' '+(x+dx).toFixed(1)+','+(y-dy).toFixed(1)+' '+(x+w+dx).toFixed(1)+','+(y-dy).toFixed(1)+' '+(x+w).toFixed(1)+','+y.toFixed(1)+'" fill="'+st[1]+'"/>'+
    '<polygon points="'+(x+w).toFixed(1)+','+y.toFixed(1)+' '+(x+w+dx).toFixed(1)+','+(y-dy).toFixed(1)+' '+(x+w+dx).toFixed(1)+','+(y-dy+h).toFixed(1)+' '+(x+w).toFixed(1)+','+(y+h).toFixed(1)+'" fill="'+st[2]+'"/></g>';
-  var ty=y-dy-8,bxs=[[m.conf[i],'#5aa2ff'],[m.unconf[i],'#ff9a57'],[m.req[i],'#e9eefc']].filter(function(b){return b[0]>0;});
-  bxs.forEach(function(b,k){var cx=x+w/2+dx/2-(bxs.length*13)/2+k*13;s+='<g class="bx" style="animation-delay:'+(500+i*45)+'ms"><rect x="'+cx.toFixed(1)+'" y="'+(ty-11).toFixed(1)+'" width="10" height="10" rx="2" fill="'+b[1]+'"/><polygon points="'+cx.toFixed(1)+','+(ty-11).toFixed(1)+' '+(cx+3).toFixed(1)+','+(ty-14).toFixed(1)+' '+(cx+13).toFixed(1)+','+(ty-14).toFixed(1)+' '+(cx+10).toFixed(1)+','+(ty-11).toFixed(1)+'" fill="#ffffff" opacity=".55"/></g>';});
-  s+='<text x="'+(x+w/2+dx/2).toFixed(1)+'" y="'+(ty-(bxs.length?18:2)).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f6ff" font-family="Arial,sans-serif">'+(c<0?'OUT':compact(c))+'</text>';
-  s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(base+16)+'" text-anchor="middle" font-size="11" fill="'+(i===ci?'#36e0b6':'#a9b7d9')+'" font-weight="'+(i===ci?700:400)+'" font-family="Arial,sans-serif">'+mLab(m,i)+'</text>';
+  s+='<text x="'+(x+w/2+dx/2).toFixed(1)+'" y="'+(y-dy-7).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+(c<0?'#ff8a8a':'#f3f6ff')+'" font-family="Arial,sans-serif">'+(c<0?'OUT':compact(c))+'</text>';
+  s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(base+16)+'" text-anchor="middle" font-size="12" fill="'+(i===ci?'#36e0b6':'#e3e9fb')+'" font-weight="'+(i===ci?700:600)+'" font-family="Arial,sans-serif">'+mLab(m,i)+'</text>';
   if(i===ci)s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(base+30)+'" text-anchor="middle" font-size="10" fill="#36e0b6" font-family="Arial,sans-serif">now</text>';}
  return s;}
 function renderSky(){var m=M();$('sky').innerHTML='<svg viewBox="0 0 820 300" style="display:block;width:100%;height:auto" role="img" aria-label="Stock at month end as 3D blocks">'+skyline(m,820,300)+'</svg>';}
@@ -709,7 +707,7 @@ function compact(v){var a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(a%1e6===0
 function niceStep(r){var p=Math.pow(10,Math.floor(Math.log10(r||1))),x=r/p;return (x<=1?1:x<=2?2:x<=5?5:10)*p;}
 var chartState=null,chartSc='plan';
 function renderChart(anim){var m=M(),n=m.n,full=project(m),co=project(m,{unconf:false,req:false}),on=stress.slip||stress.pct,st=on?project(m,{slip:stress.slip,pct:stress.pct}):null;
- var sc=st?'what':chartSc,ser=sc==='what'?st:sc==='conf'?co:full,i,W=920,H=392,L=18,R=18,T=30,base=214,b2top=262,base2=346,bw=(W-L-R)/n,w=Math.min(40,bw*0.62),ci=curIdx(m),s='';
+ var sc=st?'what':chartSc,ser=sc==='what'?st:sc==='conf'?co:full,i,W=920,H=430,L=18,R=18,T=30,base=206,b2top=280,base2=368,bw=(W-L-R)/n,w=Math.min(40,bw*0.62),ci=curIdx(m),s='';
  Array.prototype.forEach.call($('segChart').children,function(b){b.classList.toggle('on',b.dataset.s===sc);b.style.display=(b.dataset.s==='what'&&!st)?'none':'';});
  var mx=1,md=1;for(i=0;i<n;i++){mx=Math.max(mx,ser.close[i]);md=Math.max(md,ser.del[i]);}
  var x=function(k){return L+bw*(k+.5);};
@@ -717,15 +715,15 @@ function renderChart(anim){var m=M(),n=m.n,full=project(m),co=project(m,{unconf:
  s+='<rect id="hl" x="0" y="8" width="'+bw+'" height="'+(H-16)+'" fill="#fff" opacity="0" rx="10"/>';
  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+base+'" y2="'+base+'" stroke="rgba(255,255,255,.35)"/><line x1="'+L+'" x2="'+(W-R)+'" y1="'+base2+'" y2="'+base2+'" stroke="rgba(255,255,255,.35)"/>';
  s+='<text x="'+L+'" y="20" font-size="12" font-weight="700" fill="var(--muted)" letter-spacing="1">STOCK LEFT AT MONTH END</text><text x="'+L+'" y="'+(b2top-8)+'" font-size="12" font-weight="700" fill="var(--muted)" letter-spacing="1">DELIVERIES ARRIVING</text>';
- for(i=0;i<n;i++){var c=ser.close[i],col=c<=0?'var(--crit)':c<fwd(m,i,m.cover)*0.98?'var(--warn)':'var(--good)',h=c<=0?10:Math.max(4,c/mx*(base-T-22)),y=c<=0?base:base-h,dl=anim?' class="b" style="animation-delay:'+(i*35)+'ms"':'';
+ for(i=0;i<n;i++){var c=ser.close[i],col=c<=0?'var(--crit)':c<fwd(m,i,m.cover)*0.98?'var(--warn)':'var(--good)',h=c<=0?8:Math.max(4,c/mx*(base-T-22)),y=base-h,dl=anim?' class="b" style="animation-delay:'+(i*35)+'ms"':'';
   s+='<rect'+dl+' x="'+(x(i)-w/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="5" fill="'+col+'"/>';
-  s+='<text x="'+x(i).toFixed(1)+'" y="'+(c<=0?base+26:y-6).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+(c<=0?'var(--crit)':'var(--ink)')+'">'+(c<=0?'OUT':compact(c))+'</text>';
+  s+='<text x="'+x(i).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+(c<=0?'var(--crit)':'var(--ink)')+'">'+(c<=0?'OUT':compact(c))+'</text>';
   var parts=sc==='conf'?[[m.conf[i],'var(--blue)']]:[[m.conf[i],'var(--blue)'],[m.unconf[i],'var(--orange)'],[m.req[i],'var(--mint)']],tot=ser.del[i],yy=base2,shown=0;
   if(sc==='what'){parts=[[tot,'var(--violet)']];}
   parts.forEach(function(p){if(p[0]<=0)return;var hh=Math.max(3,p[0]/md*(base2-b2top-18));yy-=hh;s+='<rect x="'+(x(i)-w/2).toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,hh-2).toFixed(1)+'" rx="4" fill="'+p[1]+'"/>';shown+=p[0];});
   s+='<text x="'+x(i).toFixed(1)+'" y="'+(yy-5).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="600" fill="'+(shown?'var(--ink)':'var(--muted)')+'">'+(shown?compact(shown):'–')+'</text>';
-  s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-22)+'" text-anchor="middle" font-size="11.5" fill="'+(i===ci?'var(--mint)':'var(--muted)')+'"'+(i===ci?' font-weight="700"':'')+'>'+mLab(m,i)+'</text>';
-  if(i===ci)s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--mint)">now</text>';}
+  [base+20,base2+20].forEach(function(my){s+='<text x="'+x(i).toFixed(1)+'" y="'+my+'" text-anchor="middle" font-size="13" font-weight="700" fill="'+(i===ci?'var(--mint)':'var(--ink)')+'">'+mLab(m,i)+'</text>';});
+  if(i===ci)s+='<text x="'+x(i).toFixed(1)+'" y="'+(base2+36)+'" text-anchor="middle" font-size="11" fill="var(--mint)">now</text>';}
  $('chart').setAttribute('viewBox','0 0 '+W+' '+H);$('chart').innerHTML=s;chartState={m:m,full:full,co:co,st:st,L:L,bw:bw,W:W,n:n};
  var fo=firstNeg(ser.close,Math.max(0,ci)),low=0;for(i=Math.max(0,ci);i<n;i++)if(ser.close[i]>0&&ser.close[i]<fwd(m,i,m.cover)*0.98)low++;
  $('chartSay').innerHTML=(fo>=0?'<span class="chip crit">Out of stock</span> Stock runs out in <b>'+mLab(m,fo)+'</b>'+(sc==='conf'?' if only the confirmed deliveries arrive.':sc==='what'?' in this what-if.':' even with every delivery on time.'):'<span class="chip good">No stock-out</span> '+(sc==='conf'?'Confirmed deliveries alone are enough.':sc==='what'?'The plan survives this what-if.':'With every delivery on time, stock never runs out.'))+(low?' '+low+' month'+(low===1?' is':'s are')+' below your safety cover (amber).':'');
