@@ -31,6 +31,36 @@ button.pri{background:linear-gradient(135deg,var(--mint),#22b8d8);color:#04203a;
 :focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .view{display:none;flex-direction:column;gap:14px}.view.on{display:flex}
 .view.on>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}.view.on>*:nth-child(2){animation-delay:.05s}.view.on>*:nth-child(3){animation-delay:.1s}.view.on>*:nth-child(4){animation-delay:.15s}.view.on>*:nth-child(n+5){animation-delay:.2s}
+body.simple .adv{display:none!important}
+.num,.mo,.bc{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 0 rgba(4,10,35,.55),0 16px 26px rgba(0,0,10,.35);transition:transform .2s}
+.num:hover,.bc:hover{transform:translateY(-3px)}
+.hb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hb button{padding:8px 12px;font-size:13.5px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:92px;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px}.seg button small{font-weight:500;color:var(--muted);font-size:12px}
+.seg button.on{background:linear-gradient(135deg,rgba(54,224,182,.35),rgba(90,162,255,.3));border-color:var(--mint)}
+.lab{font:600 12.5px var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.bc{border-radius:20px;padding:13px 13px 13px 16px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid var(--edge);display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden}
+.bc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--k,var(--muted))}
+.bc .mm{font:600 15px var(--fd);display:flex;justify-content:space-between;align-items:center;gap:6px}.bc .qq{font:700 22px/1.1 var(--fd)}.bc .x{font-size:12.5px;color:var(--muted)}
+.bc .tag{font-size:10px;white-space:nowrap;padding:2px 7px}.bc .mm{flex-wrap:wrap}.bc .g{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}.bc .g i{display:block;height:100%;border-radius:99px}
+.sky .b{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(.05);opacity:.3}to{transform:none;opacity:1}}
+.sky .bx{animation:dropin .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes dropin{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+.ov{position:fixed;inset:0;background:rgba(4,8,30,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex}.sheet{width:min(440px,100%);max-height:92vh;overflow:auto}
+.stage{height:150px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden;display:grid;place-items:center;margin:12px 0}
+.stage .ic{width:56px;height:56px;color:var(--mint)}
+.a1::after{content:"";position:absolute;left:18%;right:18%;height:36%;top:-36%;background:linear-gradient(180deg,transparent,rgba(54,224,182,.5),transparent);animation:scan 1.8s linear infinite}
+.a2 i{position:absolute;bottom:22px;width:22px;border-radius:6px 6px 0 0;background:var(--mint);animation:drain 2.4s ease-in-out infinite}
+@keyframes drain{0%,15%{height:90px;background:var(--mint)}60%,100%{height:12px;background:var(--crit)}}
+.a3 i{position:absolute;bottom:22px;width:26px;border-radius:6px 6px 0 0;background:rgba(255,255,255,.25)}
+.a3 b{position:absolute;width:22px;height:22px;border-radius:6px;background:var(--blue);animation:fall 2.2s cubic-bezier(.3,1.3,.5,1) infinite}
+@keyframes fall{0%{top:-30px;opacity:0}35%,85%{top:var(--t);opacity:1}100%{top:var(--t);opacity:0}}
+.a4 .ic{animation:drive 2.6s ease-in-out infinite}@keyframes drive{0%{transform:translateX(-150px)}60%,100%{transform:translateX(60px)}}
+.a4 .ok{position:absolute;right:26px;top:calc(50% - 28px);animation:pop 2.6s infinite}.a4 .ok .ic{animation:none;color:var(--good)}@keyframes pop{0%,55%{transform:scale(0)}70%{transform:scale(1.3)}80%,100%{transform:scale(1)}}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 12px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:var(--mint);width:22px;border-radius:99px}
+#posterImg{width:100%;border-radius:16px;border:1px solid var(--edge);display:block}
 @keyframes rise{from{opacity:.2;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -70,7 +100,7 @@ button.pri{background:linear-gradient(135deg,var(--mint),#22b8d8);color:#04203a;
 <header class="top">
   <div class="brand"><div class="logo"><svg class="ic" style="width:24px;height:24px"><use href="#i-box"/></svg></div>
     <div><div class="e">Order planner</div><h1 id="hName">MH &amp; High Pro</h1></div></div>
-  <select id="matSel" aria-label="Material"></select>
+  <div class="hb"><select id="matSel" aria-label="Material"></select><button type="button" id="btnSimple" aria-pressed="false"><svg class="ic"><use href="#i-sliders"/></svg><span id="simpleT">Simple view</span></button><button type="button" id="btnGuide"><svg class="ic"><use href="#i-spark"/></svg>Guide</button></div>
 </header>
 
 <!-- ================= TODAY ================= -->
@@ -117,6 +147,12 @@ button.pri{background:linear-gradient(135deg,var(--mint),#22b8d8);color:#04203a;
   </div>
   <div class="nums" id="nums"></div>
   <div class="glass">
+    <h2><svg class="ic"><use href="#i-box"/></svg>The year in 3D</h2>
+    <p class="sub">Each block is the stock left at month end. Small cubes are deliveries arriving that month.</p>
+    <div style="overflow-x:auto"><div id="sky" class="sky" style="min-width:600px"></div></div>
+    <div class="lg" style="margin-top:8px"><span><i class="sw" style="background:#36e0b6"></i>Safe</span><span><i class="sw" style="background:#ffc857"></i>Under safety cover</span><span><i class="sw" style="background:#ff6b6b"></i>Stock-out</span><span><i class="sw" style="background:#5aa2ff"></i>Confirmed delivery</span><span><i class="sw" style="background:#ff9a57"></i>Not confirmed</span><span><i class="sw" style="background:#e9eefc"></i>Not ordered</span></div>
+  </div>
+  <div class="glass">
     <h2><svg class="ic"><use href="#i-clock"/></svg>How long does the stock last?</h2>
     <p class="sub">Counted from today, in three cases.</p>
     <div class="run" id="run"></div>
@@ -126,7 +162,7 @@ button.pri{background:linear-gradient(135deg,var(--mint),#22b8d8);color:#04203a;
     <p class="sub">Grouped by urgency. Each step says why.</p>
     <div id="tips"></div>
   </div>
-  <div class="glass">
+  <div class="glass adv">
     <h2><svg class="ic"><use href="#i-truck"/></svg>Deliveries in this plan</h2>
     <p class="sub" id="pipeSub"></p>
     <div class="pipe" id="pipe"></div><div class="lg" id="pipeLg"></div>
@@ -171,7 +207,7 @@ button.pri{background:linear-gradient(135deg,var(--mint),#22b8d8);color:#04203a;
     </div>
     <div class="chartScroll"><div class="chartIn"><svg id="chart" viewBox="0 0 920 340" role="img" aria-label="Projected stock and deliveries by month"></svg><div id="tipBox"></div></div></div>
   </div>
-  <div class="glass">
+  <div class="glass adv">
     <h2><svg class="ic"><use href="#i-bolt"/></svg>What if things go wrong?</h2>
     <p class="sub">Test the plan before it happens.</p>
     <div class="stress">
@@ -179,6 +215,29 @@ button.pri{background:linear-gradient(135deg,var(--mint),#22b8d8);color:#04203a;
       <label>Consumption runs <span><b id="pctV">0%</b> against forecast</span><input id="pct" type="range" min="-20" max="30" step="5" value="0"></label>
       <p id="stressOut"></p>
     </div>
+  </div>
+</section>
+
+<!-- ================= DELIVER ================= -->
+<section class="view" id="v-build">
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-truck"/></svg>Build the delivery plan</h2>
+    <p class="sub">Choose how much stock to hold and how often to receive. The app works out each delivery and the date to order it.</p>
+    <div class="lab" style="margin-top:0">1. How much safety stock?</div>
+    <div class="seg" id="segCover"><button type="button" data-c="1"><b>Lean</b><small>1 month of cover</small></button><button type="button" data-c="1.5"><b>Balanced</b><small>1.5 months</small></button><button type="button" data-c="2.5"><b>Safe</b><small>2.5 months</small></button></div>
+    <div class="lab">2. How often to receive?</div>
+    <div class="seg" id="segFreq"><button type="button" data-f="1"><b>Monthly</b><small>smaller drops</small></button><button type="button" data-f="2"><b>Every 2 months</b><small>fewer orders</small></button><button type="button" data-f="3"><b>Quarterly</b><small>bulk deliveries</small></button></div>
+    <p class="note" id="bSum" style="margin:14px 0 0"></p>
+  </div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-cal"/></svg>Proposed deliveries</h2>
+    <p class="sub">One card per month from now. The coloured edge shows what kind of action it needs.</p>
+    <div class="bgrid" id="bCards"></div>
+  </div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-check"/></svg>Use and share</h2>
+    <p class="sub">Applying replaces the not-ordered quantities from this month on. Confirmed and ordered deliveries stay as they are.</p>
+    <div class="mat"><button type="button" class="pri" id="btnApply"><svg class="ic"><use href="#i-check"/></svg><span id="applyT">Use this plan</span></button><button type="button" id="btnCopyPlan"><svg class="ic"><use href="#i-copy"/></svg><span id="copyPT">Copy for Planning</span></button><button type="button" id="btnPoster"><svg class="ic"><use href="#i-file"/></svg>Export picture</button></div>
   </div>
 </section>
 
@@ -202,8 +261,8 @@ table.plain{border-collapse:collapse;width:100%;font-size:14px}
   <div class="glass"><h2><svg class="ic"><use href="#i-phone"/></svg>Waiting for supplier confirmation</h2><p class="sub">Ordered, but no confirmed date yet.</p><div class="list" id="actChase"></div></div>
   <div class="glass" id="supCard" style="display:none"><h2><svg class="ic"><use href="#i-truck"/></svg>By supplier</h2><p class="sub">Delivery lines as read from the planning sheet.</p><div style="overflow-x:auto"><table class="plain" id="supTbl"></table></div></div>
   <div class="glass"><h2><svg class="ic"><use href="#i-cart"/></svg>Order calendar</h2><p class="sub">Order-by date is the start of the delivery month minus the lead time.</p><div id="actOrder"></div></div>
-  <div class="glass"><h2><svg class="ic"><use href="#i-spark"/></svg>Is planning asking for the right quantity?</h2><p class="sub">Asked by planning, against the least that keeps your safety cover. Late months stay as asked.</p><p class="note" id="smartNote"></p><div style="overflow-x:auto"><table class="plain" id="smartTbl"></table></div></div>
-  <div class="glass"><h2><svg class="ic"><use href="#i-file"/></svg>Contract volumes</h2><p class="sub">Volume per quarter and the latest date to sign.</p><div style="overflow-x:auto"><table class="plain" id="conTbl"></table></div></div>
+  <div class="glass adv"><h2><svg class="ic"><use href="#i-spark"/></svg>Is planning asking for the right quantity?</h2><p class="sub">Asked by planning, against the least that keeps your safety cover. Late months stay as asked.</p><p class="note" id="smartNote"></p><div style="overflow-x:auto"><table class="plain" id="smartTbl"></table></div></div>
+  <div class="glass adv"><h2><svg class="ic"><use href="#i-file"/></svg>Contract volumes</h2><p class="sub">Volume per quarter and the latest date to sign.</p><div style="overflow-x:auto"><table class="plain" id="conTbl"></table></div></div>
 </section>
 
 <!-- ================= DATA ================= -->
@@ -271,18 +330,29 @@ table.grid{border-collapse:collapse;font-size:13.5px;width:100%}
 </div>
 
 <style>
-.nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(14,26,66,.62);border:1px solid var(--edge);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 40px rgba(0,0,10,.5);z-index:10;width:min(430px,calc(100% - 24px))}
-.nav button{flex:1;flex-direction:column;gap:3px;border:0;background:transparent;border-radius:20px;padding:8px 4px;font-size:11.5px;color:var(--muted);position:relative}
+.nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(14,26,66,.62);border:1px solid var(--edge);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 40px rgba(0,0,10,.5);z-index:10;width:min(500px,calc(100% - 20px))}
+.nav button{flex:1;flex-direction:column;gap:3px;min-width:0;border:0;background:transparent;border-radius:20px;padding:8px 4px;font-size:11.5px;color:var(--muted);position:relative}
 .nav button.on{background:rgba(255,255,255,.18);color:var(--ink)}.nav button.on .ic{color:var(--mint)}
 .nav .bdg{position:absolute;top:4px;right:calc(50% - 22px);min-width:17px;height:17px;border-radius:99px;background:var(--crit);color:#fff;font-size:10.5px;font-weight:700;display:none;place-items:center;padding:0 4px}
 </style>
 <nav class="nav" aria-label="Sections">
   <button type="button" data-v="today" class="on"><svg class="ic"><use href="#i-home"/></svg>Today<span class="bdg" id="bdg"></span></button>
   <button type="button" data-v="plan"><svg class="ic"><use href="#i-chart"/></svg>Plan</button>
+  <button type="button" data-v="build"><svg class="ic"><use href="#i-truck"/></svg>Deliver</button>
   <button type="button" data-v="orders"><svg class="ic"><use href="#i-cart"/></svg>Orders</button>
   <button type="button" data-v="data"><svg class="ic"><use href="#i-cam"/></svg>Data</button>
 </nav>
 
+<div class="ov" id="ovGuide"><div class="glass sheet">
+  <h2 id="gT"></h2><div class="stage" id="gStage"></div><p id="gP" style="margin:0 0 10px;font-size:15px"></p>
+  <div class="dots" id="gDots"></div>
+  <div class="mat" style="justify-content:space-between"><button type="button" id="gBack">Back</button><button type="button" class="pri" id="gNext">Next</button></div>
+</div></div>
+<div class="ov" id="ovPoster"><div class="glass sheet" style="width:min(560px,100%)">
+  <h2><svg class="ic"><use href="#i-file"/></svg>One-page summary</h2><p class="sub" id="posterMsg">A picture you can send to the team.</p>
+  <img id="posterImg" alt="One-page summary of the plan">
+  <div class="mat" style="margin-top:12px"><button type="button" class="pri" id="btnDl">Download picture</button><button type="button" id="btnPClose">Close</button></div>
+</div></div>
 <script>
 /* ---- built-in sheet reader (shared by the page and the node test) ---- */
 function ocrPrep(d,w,h,r,g){g=g||2.2;var n=w*h,lum=new Float32Array(n),i,x,y;
@@ -400,7 +470,7 @@ function clean(o){var m={};m.id=String(o.id||('m'+Date.now()));m.name=String(o.n
  m.start=/^\d{4}-\d{2}$/.test(o.start)?o.start:DEF.start;m.n=Math.min(24,Math.max(3,Math.round(num(o.n))||14));m.opening=num(o.opening);
  ['conf','unconf','req','cons'].forEach(function(k){var a=Array.isArray(o[k])?o[k]:[];m[k]=[];for(var i=0;i<m.n;i++)m[k].push(Math.max(0,num(a[i])));});
  m.lines=[];(Array.isArray(o.lines)?o.lines:[]).slice(0,20).forEach(function(l){if(!l)return;var q=[];for(var i=0;i<m.n;i++)q.push(Math.max(0,num((l.q||[])[i])));m.lines.push({name:String(l.name||'Line').slice(0,40),st:l.st==='unconf'?'unconf':'conf',q:q});});
- m.lead=Math.min(18,Math.max(0,Math.round(num(o.lead))));m.cover=Math.min(6,Math.max(0,num(o.cover)));m.lot=Math.max(1,num(o.lot)||1);m.price=Math.max(0,num(o.price));return m;}
+ m.freq=[1,2,3].indexOf(+o.freq)>=0?+o.freq:1;m.lead=Math.min(18,Math.max(0,Math.round(num(o.lead))));m.cover=Math.min(6,Math.max(0,num(o.cover)));m.lot=Math.max(1,num(o.lot)||1);m.price=Math.max(0,num(o.price));return m;}
 function U(m){return m.unit?(' '+m.unit):'';}
 function who(m,i,st){var a=[];(m.lines||[]).forEach(function(l){if(l.st===st&&l.q[i]>0)a.push(l.name);});return a.length?' ('+a.join(', ')+')':'';}
 
@@ -463,6 +533,82 @@ function suggestions(m){var out=[],ci=Math.max(0,curIdx(m)),sp=smartPlan(m),cu=p
  else if(ts-tp>=lot)out.push({sev:2,icon:'alert',title:'The plan is about '+fmt(ts-tp)+U(m)+' short of your safety cover',why:'Planning’s quantities do not keep '+m.cover+' months of cover. See the Orders tab for the months.'});
  if(k>=3)out.push({sev:0,icon:'file',title:'Cover '+mLab(m,f1)+' to '+mLab(m,l1)+' with one contract: '+fmt(tp)+U(m),why:k+' deliveries. Sign by '+dLab(orderBy(m,f1))+' so the first call-off still meets the '+m.lead+'-month lead time.'+(m.price>0?' Contract value about '+fmt(tp*m.price)+'.':'')});
  out.sort(function(a,b){return b.sev-a.sev;});return out;}
+
+/* ---------- delivery plan builder ---------- */
+function buildPlan(m){var n=m.n,ci=Math.max(0,curIdx(m)),f=m.freq||1,lot=Math.max(1,m.lot),q=[],kind=[],close=[],i,s=m.opening,fr=n;
+ for(i=0;i<n;i++)if(daysTo(orderBy(m,i))>=0){fr=i;break;}
+ var up=function(x){return Math.ceil(x/lot-1e-9)*lot;};
+ for(i=0;i<n;i++){var fixed=m.conf[i]+m.unconf[i],x=0,k='';
+  if(i<ci){x=m.req[i];}
+  else if(i<fr){x=m.req[i];k=x?'late':'';var c0=s+fixed+x-m.cons[i];if(c0<0){x+=up(-c0+fwd(m,i,0.25));k='express';}}
+  else if((i-fr)%f===0){var end=Math.min(n-1,i+f-1),need=fwd(m,end,m.cover)-s,j;for(j=i;j<=end;j++)need+=m.cons[j]-(m.conf[j]+m.unconf[j]);x=need>0?up(need):0;k=x?'new':'';}
+  q.push(x);kind.push(k);s=s+fixed+x-m.cons[i];close.push(s);}
+ return {q:q,kind:kind,close:close,fr:fr,ci:ci};}
+var KIND={express:['Express needed','var(--crit)'],late:['Late, expedite','var(--warn)'],'new':['New order','var(--mint)'],'':['Covered','rgba(255,255,255,.45)']};
+function renderBuild(){var m=M(),bp=buildPlan(m),h='',i,tot=0,cnt=0,ask=0,mxc=1;
+ Array.prototype.forEach.call($('segCover').children,function(b){b.classList.toggle('on',+b.dataset.c===m.cover);});
+ Array.prototype.forEach.call($('segFreq').children,function(b){b.classList.toggle('on',+b.dataset.f===(m.freq||1));});
+ for(i=bp.ci;i<m.n;i++)mxc=Math.max(mxc,bp.close[i]);
+ for(i=bp.ci;i<m.n;i++){var k=bp.kind[i],K=KIND[k],sec=m.conf[i]+m.unconf[i],c=bp.close[i],cv=cover(m,i,c),ob=orderBy(m,i),col=c<0?'var(--crit)':c<fwd(m,i,m.cover)*0.98?'var(--warn)':'var(--good)';
+  if(bp.q[i]>0){tot+=bp.q[i];cnt++;}ask+=m.req[i];
+  h+='<div class="bc" style="--k:'+K[1]+'"><div class="mm">'+mLab(m,i)+'<span class="tag" style="background:rgba(255,255,255,.1);color:'+K[1]+'">'+K[0]+'</span></div>'+
+   '<div class="qq">'+(bp.q[i]>0?fmt(bp.q[i]):'–')+'</div><div class="x">'+(bp.q[i]>0?(k==='express'||k==='late'?'needed in '+mLab(m,i)+', order now':'order by '+dLab(ob)):'no new delivery')+'</div>'+
+   (sec>0?'<div class="x">+ '+fmt(sec)+' already ordered'+esc(who(m,i,'conf')+who(m,i,'unconf'))+'</div>':'')+
+   '<div class="x" style="margin-top:auto">Stock after: <b style="color:var(--ink)">'+fmt(c)+'</b> · '+cv.toFixed(1)+' mo</div><div class="g"><i style="width:'+Math.max(3,Math.min(100,c/mxc*100)).toFixed(0)+'%;background:'+col+'"></i></div></div>';}
+ $('bCards').innerHTML=h||'<p class="sub" style="margin:0">The plan has no months left.</p>';
+ var df=ask-tot,ex=bp.kind.filter(function(k){return k==='express';}).length;
+ $('bSum').innerHTML='<b>'+cnt+' deliver'+(cnt===1?'y':'ies')+'</b>, '+fmt(tot)+esc(U(m))+' in total'+(ask?' (planning asked '+fmt(ask)+(df>0?', <span class="pos">'+fmt(df)+' less</span>':df<0?', <span class="negt">'+fmt(-df)+' more</span>':'')+')':'')+'. Stock ends '+mLab(m,m.n-1)+' at '+fmt(bp.close[m.n-1])+esc(U(m))+'.'+(ex?' <span class="negt">'+ex+' month'+(ex===1?'':'s')+' need express supply</span> because the normal lead time is too slow.':'');
+ return bp;}
+function planText(m){var bp=buildPlan(m),L=[m.name+' — proposed delivery plan, '+dLab(today0()),'Lead time '+m.lead+' months, safety cover '+m.cover+' months, lot '+fmt(m.lot)+U(m),'','Month | New delivery | Order by | Note'];
+ for(var i=bp.ci;i<m.n;i++)if(bp.q[i]>0)L.push(mLab(m,i)+' | '+fmt(bp.q[i])+U(m)+' | '+(bp.kind[i]==='new'?dLab(orderBy(m,i)):'now')+' | '+KIND[bp.kind[i]][0]);return L.join('\n');}
+
+/* ---------- 3D year view (also used in the exported picture) ---------- */
+function skyline(m,W,H){var p=project(m),n=m.n,ci=curIdx(m),base=H-40,bw=(W-30)/n,w=bw*0.56,dx=bw*0.2,dy=bw*0.14,mx=1,i,s='';
+ for(i=0;i<n;i++)mx=Math.max(mx,p.close[i]);
+ s+='<polygon points="10,'+base+' '+(W-20)+','+base+' '+(W-20+dx*2)+','+(base-dy*2)+' '+(10+dx*2)+','+(base-dy*2)+'" fill="#ffffff" opacity=".06"/>';
+ for(i=0;i<n;i++){var c=p.close[i],st=c<0?['#ff6b6b','#ffa9a9','#c44d4d']:c<fwd(m,i,m.cover)*0.98?['#ffc857','#ffe2a6','#c9972a']:['#36e0b6','#8ff3da','#1ea888'],h=c<0?8:Math.max(6,c/mx*(H-130)),x=20+bw*i+(bw-w)/2-dx/2,y=base-dy-h;
+  s+='<g class="b" style="animation-delay:'+(i*45)+'ms"><rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" fill="'+st[0]+'"/>'+
+   '<polygon points="'+x.toFixed(1)+','+y.toFixed(1)+' '+(x+dx).toFixed(1)+','+(y-dy).toFixed(1)+' '+(x+w+dx).toFixed(1)+','+(y-dy).toFixed(1)+' '+(x+w).toFixed(1)+','+y.toFixed(1)+'" fill="'+st[1]+'"/>'+
+   '<polygon points="'+(x+w).toFixed(1)+','+y.toFixed(1)+' '+(x+w+dx).toFixed(1)+','+(y-dy).toFixed(1)+' '+(x+w+dx).toFixed(1)+','+(y-dy+h).toFixed(1)+' '+(x+w).toFixed(1)+','+(y+h).toFixed(1)+'" fill="'+st[2]+'"/></g>';
+  var ty=y-dy-8,bxs=[[m.conf[i],'#5aa2ff'],[m.unconf[i],'#ff9a57'],[m.req[i],'#e9eefc']].filter(function(b){return b[0]>0;});
+  bxs.forEach(function(b,k){var cx=x+w/2+dx/2-(bxs.length*13)/2+k*13;s+='<g class="bx" style="animation-delay:'+(500+i*45)+'ms"><rect x="'+cx.toFixed(1)+'" y="'+(ty-11).toFixed(1)+'" width="10" height="10" rx="2" fill="'+b[1]+'"/><polygon points="'+cx.toFixed(1)+','+(ty-11).toFixed(1)+' '+(cx+3).toFixed(1)+','+(ty-14).toFixed(1)+' '+(cx+13).toFixed(1)+','+(ty-14).toFixed(1)+' '+(cx+10).toFixed(1)+','+(ty-11).toFixed(1)+'" fill="#ffffff" opacity=".55"/></g>';});
+  s+='<text x="'+(x+w/2+dx/2).toFixed(1)+'" y="'+(ty-(bxs.length?18:2)).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f6ff" font-family="Arial,sans-serif">'+(c<0?'OUT':compact(c))+'</text>';
+  s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(base+16)+'" text-anchor="middle" font-size="11" fill="'+(i===ci?'#36e0b6':'#a9b7d9')+'" font-weight="'+(i===ci?700:400)+'" font-family="Arial,sans-serif">'+mLab(m,i)+'</text>';
+  if(i===ci)s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(base+30)+'" text-anchor="middle" font-size="10" fill="#36e0b6" font-family="Arial,sans-serif">now</text>';}
+ return s;}
+function renderSky(){var m=M();$('sky').innerHTML='<svg viewBox="0 0 820 300" style="display:block;width:100%;height:auto" role="img" aria-label="Stock at month end as 3D blocks">'+skyline(m,820,300)+'</svg>';}
+
+/* ---------- one-page picture ---------- */
+function cut(t,n){t=String(t);return t.length>n?t.slice(0,n-1)+'…':t;}
+function poster(m){var tips=suggestions(m),bp=buildPlan(m),top=tips.length?tips[0].sev:0,rc=runway(m,{unconf:false,req:false}),F='font-family="Arial,Helvetica,sans-serif"',W=1080,H=1540,i,s='';
+ var vc=top>=3?['#ff6b6b','Action needed today']:top===2?['#ffc857','Attention this month']:['#3ddc84','On track'];
+ var over=0,next=null;for(i=bp.ci;i<m.n;i++){if(m.req[i]<=0)continue;var d=daysTo(orderBy(m,i));if(d<0)over++;else if(next===null)next=i;}
+ var full=project(m);
+ s+='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070f2b"/><stop offset="1" stop-color="#0b2a55"/></linearGradient><radialGradient id="g1" cx=".85" cy="0" r=".7"><stop offset="0" stop-color="#36e0b6" stop-opacity=".35"/><stop offset="1" stop-color="#36e0b6" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="0" cy=".5" r=".7"><stop offset="0" stop-color="#5aa2ff" stop-opacity=".35"/><stop offset="1" stop-color="#5aa2ff" stop-opacity="0"/></radialGradient></defs>';
+ s+='<rect width="'+W+'" height="'+H+'" fill="url(#bg)"/><rect width="'+W+'" height="'+H+'" fill="url(#g1)"/><rect width="'+W+'" height="'+H+'" fill="url(#g2)"/>';
+ s+='<text x="50" y="86" font-size="46" font-weight="700" fill="#f3f6ff" '+F+'>'+esc(cut(m.name,34))+'</text><text x="50" y="124" font-size="20" fill="#a9b7d9" '+F+'>Stock and delivery plan · '+dLab(today0())+' · lead time '+m.lead+' months · safety cover '+m.cover+' months</text>';
+ s+='<rect x="50" y="146" width="'+(vc[1].length*13+52)+'" height="40" rx="20" fill="'+vc[0]+'" opacity=".2"/><circle cx="74" cy="166" r="7" fill="'+vc[0]+'"/><text x="92" y="173" font-size="20" font-weight="700" fill="'+vc[0]+'" '+F+'>'+vc[1]+'</text>';
+ var kp=[['Secured stock lasts',(rc.full?rc.days+'+':rc.days)+' days',rc.full?'whole plan':'until '+dLab(rc.date)],['Next order deadline',next===null?'None':daysTo(orderBy(m,next))+' days',next===null?'nothing open':fmt(m.req[next])+' for '+mLab(m,next)],['Late orders',String(over),over?'need expediting':'all on time'],['Stock at end of plan',compact(full.close[m.n-1]),mLab(m,m.n-1)]];
+ kp.forEach(function(k,j){var x=50+j*250;s+='<rect x="'+x+'" y="214" width="230" height="128" rx="22" fill="#ffffff" opacity=".09"/><rect x="'+x+'" y="214" width="230" height="128" rx="22" fill="none" stroke="#ffffff" stroke-opacity=".22"/><text x="'+(x+18)+'" y="246" font-size="16" fill="#a9b7d9" '+F+'>'+k[0]+'</text><text x="'+(x+18)+'" y="294" font-size="38" font-weight="700" fill="#f3f6ff" '+F+'>'+esc(k[1])+'</text><text x="'+(x+18)+'" y="324" font-size="15" fill="#a9b7d9" '+F+'>'+esc(cut(k[2],26))+'</text>';});
+ s+='<text x="50" y="398" font-size="24" font-weight="700" fill="#f3f6ff" '+F+'>Stock at month end</text><g transform="translate(40,410) scale(1.21)">'+skyline(m,820,300).replace(/ class="[^"]*"/g,'').replace(/ style="[^"]*"/g,'')+'</g>';
+ var y=830;s+='<text x="50" y="'+y+'" font-size="24" font-weight="700" fill="#f3f6ff" '+F+'>Do first</text>';y+=18;
+ tips.slice(0,4).forEach(function(t,j){var c=['#36e0b6','#5aa2ff','#ffc857','#ff6b6b'][t.sev];s+='<rect x="50" y="'+y+'" width="980" height="62" rx="16" fill="#ffffff" opacity=".07"/><circle cx="84" cy="'+(y+31)+'" r="16" fill="'+c+'" opacity=".25"/><text x="84" y="'+(y+38)+'" text-anchor="middle" font-size="18" font-weight="700" fill="'+c+'" '+F+'>'+(j+1)+'</text><text x="114" y="'+(y+27)+'" font-size="19" font-weight="700" fill="#f3f6ff" '+F+'>'+esc(cut(t.title,84))+'</text><text x="114" y="'+(y+50)+'" font-size="15" fill="#a9b7d9" '+F+'>'+esc(cut(t.why,118))+'</text>';y+=72;});
+ if(!tips.length){s+='<text x="50" y="'+(y+30)+'" font-size="18" fill="#a9b7d9" '+F+'>Nothing to do. Every delivery is confirmed.</text>';y+=60;}
+ y+=28;s+='<text x="50" y="'+y+'" font-size="24" font-weight="700" fill="#f3f6ff" '+F+'>Deliveries to arrange</text>';y+=16;var shown=0;
+ for(i=bp.ci;i<m.n&&shown<6&&y<H-90;i++){if(bp.q[i]<=0)continue;var K=KIND[bp.kind[i]],kc=bp.kind[i]==='express'?'#ff6b6b':bp.kind[i]==='late'?'#ffc857':'#36e0b6';
+  s+='<rect x="50" y="'+y+'" width="980" height="38" rx="12" fill="#ffffff" opacity=".06"/><rect x="50" y="'+y+'" width="6" height="38" rx="3" fill="'+kc+'"/><text x="74" y="'+(y+25)+'" font-size="18" font-weight="700" fill="#f3f6ff" '+F+'>'+mLab(m,i)+'</text><text x="200" y="'+(y+25)+'" font-size="18" fill="#f3f6ff" '+F+'>'+fmt(bp.q[i])+esc(U(m))+'</text><text x="480" y="'+(y+25)+'" font-size="16" fill="#a9b7d9" '+F+'>'+(bp.kind[i]==='new'?'order by '+dLab(orderBy(m,i)):'order now')+'</text><text x="1014" y="'+(y+25)+'" text-anchor="end" font-size="16" font-weight="700" fill="'+kc+'" '+F+'>'+K[0]+'</text>';y+=44;shown++;}
+ s+='<text x="50" y="'+(H-34)+'" font-size="14" fill="#a9b7d9" '+F+'>Order planner · figures from the planning sheet loaded in the app</text></svg>';return s;}
+var posterSvg='';
+function openPoster(){var m=M();posterSvg=poster(m);$('posterImg').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(posterSvg);$('posterMsg').textContent='A picture you can send to the team.';$('ovPoster').classList.add('on');}
+function dlPoster(){var img=new Image();img.onload=function(){try{var c=document.createElement('canvas');c.width=2160;c.height=3080;c.getContext('2d').drawImage(img,0,0,2160,3080);c.toBlob(function(b){try{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(M().name.replace(/[^A-Za-z0-9 _-]/g,'').trim()||'plan')+' plan.png';document.body.appendChild(a);a.click();a.remove();$('posterMsg').textContent='If nothing downloaded, press and hold the picture (or right-click it) and save it.';}catch(e){$('posterMsg').textContent='Press and hold the picture (or right-click it) and save it.';}},'image/png');}catch(e){$('posterMsg').textContent='Press and hold the picture (or right-click it) and save it.';}};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(posterSvg);}
+
+/* ---------- guide ---------- */
+var GUIDE=[['1. Bring in the sheet','<div class="a1" style="position:absolute;inset:0"></div>'+ic('cam'),'Open Data and choose a screenshot of the sheet Planning sent. The app reads every number and checks that the stock adds up before anything is loaded.'],
+ ['2. See the risk','<span class="a2"><i style="left:calc(50% - 50px)"></i><i style="left:calc(50% - 11px);animation-delay:.3s"></i><i style="left:calc(50% + 28px);animation-delay:.6s"></i></span>','Today shows how many days the secured stock lasts and a numbered list of what to do, most urgent first. Red means stock is at risk.'],
+ ['3. Build the delivery plan','<span class="a3"><i style="left:calc(50% - 56px);height:40px"></i><i style="left:calc(50% - 13px);height:62px"></i><i style="left:calc(50% + 30px);height:30px"></i><b style="left:calc(50% - 54px);--t:64px"></b><b style="left:calc(50% - 11px);--t:42px;animation-delay:.35s;background:var(--orange)"></b><b style="left:calc(50% + 32px);--t:74px;animation-delay:.7s;background:var(--mint)"></b></span>','In Deliver, pick Lean, Balanced or Safe and how often to receive. The app proposes each delivery and the date to order it so it arrives on time.'],
+ ['4. Act and share','<span class="a4" style="display:grid;place-items:center;width:100%">'+ic('truck')+'<span class="ok">'+ic('check')+'</span></span>','Tap Ordered or Confirmed as things happen and the plan updates itself. Export picture gives a one-page summary to send to the team.']],gI=0;
+function showGuide(i){gI=Math.max(0,Math.min(GUIDE.length-1,i));var g=GUIDE[gI];$('gT').textContent=g[0];$('gStage').innerHTML=g[1];$('gP').textContent=g[2];$('gDots').innerHTML=GUIDE.map(function(_,k){return '<i'+(k===gI?' class="on"':'')+'></i>';}).join('');$('gBack').style.visibility=gI?'visible':'hidden';$('gNext').textContent=gI===GUIDE.length-1?'Start':'Next';$('ovGuide').classList.add('on');}
+function closeGuide(){$('ovGuide').classList.remove('on');try{localStorage.setItem('orderPlanner.guide','1');}catch(e){}}
 
 /* ---------- TODAY ---------- */
 var SEVN=['Smart buy','Plan ahead','This month','Urgent'];
@@ -579,7 +725,7 @@ function renderGridCalc(){var m=M(),p=project(m),i;
 function renderHead(){var m=M();$('hName').textContent=m.name;
  $('matSel').innerHTML=S.mats.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===S.cur?' selected':'')+'>'+esc(x.name)+'</option>';}).join('');
  $('matSel').style.display=S.mats.length>1?'':'none';$('btnDel').style.display=S.mats.length>1?'':'none';}
-function derived(anim){renderHead();renderToday();renderStrip();renderChart(anim);renderOrders();renderGridCalc();}
+function derived(anim){renderHead();renderSky();renderBuild();renderToday();renderStrip();renderChart(anim);renderOrders();renderGridCalc();}
 function all(){fillRules();buildGrid();derived(true);}
 
 /* ---------- picture reading ---------- */
@@ -682,7 +828,7 @@ function initCaps(){if(!(window.claude&&typeof window.claude.use==='function')){
 function bind(id,ev,fn){$(id).addEventListener(ev,fn);}
 function go(v){Array.prototype.forEach.call(document.querySelectorAll('.view'),function(e){e.classList.toggle('on',e.id==='v-'+v);});
  Array.prototype.forEach.call(document.querySelectorAll('.nav button'),function(b){b.classList.toggle('on',b.dataset.v===v);});
- window.scrollTo(0,0);if(v==='plan')renderChart(true);if(v==='today')renderToday();}
+ window.scrollTo(0,0);if(v==='plan')renderChart(true);if(v==='today'){renderToday();renderSky();}}
 document.querySelector('.nav').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b)go(b.dataset.v);});
 bind('matSel','change',function(e){S.cur=e.target.value;selM=null;all();});
 bind('btnAdd','click',function(){var nm=$('newName').value.trim();if(!nm){$('newName').focus();return;}var c=M(),z=function(){var a=[];for(var i=0;i<c.n;i++)a.push(0);return a;};
@@ -721,7 +867,21 @@ bind('btnCopy','click',function(){var m=M(),L=[m.name+' — order plan, '+dLab(t
  var done=function(ok){$('copyT').textContent=ok?'Copied':'Copy not allowed here';setTimeout(function(){$('copyT').textContent='Copy summary';},2000);};
  try{navigator.clipboard.writeText(L.join('\n')).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}});
 
+$('segCover').addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(!b)return;M().cover=+b.dataset.c;fillRules();derived();changed();});
+$('segFreq').addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;M().freq=+b.dataset.f;derived();changed();});
+var applyArm=false;
+bind('btnApply','click',function(){var t=$('applyT');if(!applyArm){applyArm=true;t.textContent='Tap again to replace the plan';setTimeout(function(){applyArm=false;t.textContent='Use this plan';},4000);return;}
+ applyArm=false;var m=M(),bp=buildPlan(m);for(var i=bp.ci;i<m.n;i++)m.req[i]=bp.q[i];buildGrid();derived();changed();t.textContent='Plan applied';setTimeout(function(){t.textContent='Use this plan';},2000);});
+bind('btnCopyPlan','click',function(){var done=function(ok){$('copyPT').textContent=ok?'Copied':'Copy not allowed here';setTimeout(function(){$('copyPT').textContent='Copy for Planning';},2000);};try{navigator.clipboard.writeText(planText(M())).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}});
+bind('btnPoster','click',openPoster);bind('btnDl','click',dlPoster);bind('btnPClose','click',function(){$('ovPoster').classList.remove('on');});
+bind('btnGuide','click',function(){showGuide(0);});bind('gBack','click',function(){showGuide(gI-1);});bind('gNext','click',function(){if(gI===GUIDE.length-1)closeGuide();else showGuide(gI+1);});
+$('ovGuide').addEventListener('click',function(e){if(e.target===this)closeGuide();});$('ovPoster').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
+function setSimple(on){document.body.classList.toggle('simple',on);$('btnSimple').setAttribute('aria-pressed',on?'true':'false');$('simpleT').textContent=on?'Full view':'Simple view';try{localStorage.setItem('orderPlanner.simple',on?'1':'0');}catch(e){}}
+bind('btnSimple','click',function(){setSimple(!document.body.classList.contains('simple'));});
+try{if(localStorage.getItem('orderPlanner.simple')==='1')setSimple(true);}catch(e){}
+
 loadLocal();all();initCaps();
+try{if(!localStorage.getItem('orderPlanner.guide'))showGuide(0);}catch(e){}
 })();
 </script>
 </body>
