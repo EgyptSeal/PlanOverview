@@ -61,6 +61,16 @@ body.simple .adv{display:none!important}
 .a4 .ok{position:absolute;right:26px;top:calc(50% - 28px);animation:pop 2.6s infinite}.a4 .ok .ic{animation:none;color:var(--good)}@keyframes pop{0%,55%{transform:scale(0)}70%{transform:scale(1.3)}80%,100%{transform:scale(1)}}
 .dots{display:flex;gap:6px;justify-content:center;margin:4px 0 12px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:var(--mint);width:22px;border-radius:99px}
 #posterImg{width:100%;border-radius:16px;border:1px solid var(--edge);display:block}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 13px var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.scene{border-radius:20px;background:rgba(4,10,35,.35);border:1px solid rgba(255,255,255,.14);padding:10px 6px 4px;margin:12px 0 0}
+.cap{min-height:46px;font-size:15px;font-weight:600;padding:10px 4px 0;animation:capin .45s ease-out both}.cap b{color:var(--mint)}
+@keyframes capin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#pTitle{font-size:20px;margin:8px 0 4px;display:block;line-height:1.25}#pWhy{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.pbtn{display:grid;grid-template-columns:auto 1fr auto;gap:8px}.pbtn #pDo{grid-column:1/-1;justify-content:center;padding:13px}.pbtn #pReplay{justify-content:center}
+button:disabled{opacity:.35;cursor:default}
+.steps{display:flex;flex-direction:column;gap:6px}.stp{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:left;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-weight:600;font-size:14px;width:100%}
+.stp .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.12)}.stp.on{border-color:var(--mint);background:rgba(54,224,182,.12)}
+.stp.s3 .n{background:rgba(255,107,107,.25);color:var(--crit)}.stp.s2 .n{background:rgba(255,200,87,.25);color:var(--warn)}.stp.s1 .n{background:rgba(90,162,255,.25);color:var(--blue)}.stp.s0 .n{background:rgba(54,224,182,.2);color:var(--mint)}
 @keyframes rise{from{opacity:.2;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -146,21 +156,35 @@ body.simple .adv{display:none!important}
     <div><span class="verdict" id="verdict"><i class="dot"></i><span id="verdictT"></span></span><h2 id="heroT"></h2><p id="heroP"></p></div>
   </div>
   <div class="nums" id="nums"></div>
-  <div class="glass">
+  <div class="glass adv">
     <h2><svg class="ic"><use href="#i-box"/></svg>The year in 3D</h2>
     <p class="sub">Each block is the stock left at month end. Small cubes are deliveries arriving that month.</p>
     <div style="overflow-x:auto"><div id="sky" class="sky" style="min-width:600px"></div></div>
     <div class="lg" style="margin-top:8px"><span><i class="sw" style="background:#36e0b6"></i>Safe</span><span><i class="sw" style="background:#ffc857"></i>Under safety cover</span><span><i class="sw" style="background:#ff6b6b"></i>Stock-out</span><span><i class="sw" style="background:#5aa2ff"></i>Confirmed delivery</span><span><i class="sw" style="background:#ff9a57"></i>Not confirmed</span><span><i class="sw" style="background:#e9eefc"></i>Not ordered</span></div>
   </div>
-  <div class="glass">
+  <div class="glass adv">
     <h2><svg class="ic"><use href="#i-clock"/></svg>How long does the stock last?</h2>
     <p class="sub">Counted from today, in three cases.</p>
     <div class="run" id="run"></div>
   </div>
+  <div class="glass" id="player">
+    <div class="ph"><span id="pStep"></span><span class="tag" id="pTag"></span></div>
+    <div class="scene" id="pScene"></div>
+    <div class="cap" id="pCap" role="status"></div>
+    <h2 id="pTitle"></h2>
+    <p id="pWhy"></p>
+    <div class="pbtn"><button type="button" class="pri" id="pDo"><svg class="ic"><use href="#i-check"/></svg><span id="pDoT"></span></button><button type="button" id="pBack">Back</button><button type="button" id="pReplay">Play again</button><button type="button" id="pNext">Next step</button></div>
+  </div>
   <div class="glass">
-    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2><svg class="ic"><use href="#i-spark"/></svg>What to do, in order</h2><button type="button" id="btnCopy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy summary</span></button></div>
-    <p class="sub">Grouped by urgency. Each step says why.</p>
-    <div id="tips"></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2><svg class="ic"><use href="#i-spark"/></svg>All steps</h2><button type="button" id="btnCopy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy summary</span></button></div>
+    <p class="sub">Most urgent first. Tap one to watch it.</p>
+    <div id="tips" class="steps"></div>
+  </div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-cal"/></svg>The year at a glance</h2>
+    <p class="sub">Green tick is safe, amber is low, red cross is out of stock. Tap a month to see its numbers.</p>
+    <div class="strip" id="strip"></div>
+    <div class="md" id="md"></div>
   </div>
   <div class="glass adv">
     <h2><svg class="ic"><use href="#i-truck"/></svg>Deliveries in this plan</h2>
@@ -191,12 +215,6 @@ body.simple .adv{display:none!important}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .chip.crit{background:rgba(255,107,107,.18);color:var(--crit)}.chip.warn{background:rgba(255,200,87,.18);color:var(--warn)}.chip.good{background:rgba(61,220,132,.18);color:var(--good)}
 </style>
-  <div class="glass">
-    <h2><svg class="ic"><use href="#i-cal"/></svg>Month by month</h2>
-    <p class="sub">Green is safe, amber is under your safety cover, red is a stock-out. Tap a month.</p>
-    <div class="strip" id="strip"></div>
-    <div class="md" id="md"></div>
-  </div>
   <div class="glass">
     <h2><svg class="ic"><use href="#i-chart"/></svg>Stock over the year</h2>
     <p class="sub">Bars are deliveries. Lines are stock at month end.</p>
@@ -337,9 +355,9 @@ table.grid{border-collapse:collapse;font-size:13.5px;width:100%}
 </style>
 <nav class="nav" aria-label="Sections">
   <button type="button" data-v="today" class="on"><svg class="ic"><use href="#i-home"/></svg>Today<span class="bdg" id="bdg"></span></button>
-  <button type="button" data-v="plan"><svg class="ic"><use href="#i-chart"/></svg>Plan</button>
+  <button type="button" data-v="plan" class="adv"><svg class="ic"><use href="#i-chart"/></svg>Plan</button>
   <button type="button" data-v="build"><svg class="ic"><use href="#i-truck"/></svg>Deliver</button>
-  <button type="button" data-v="orders"><svg class="ic"><use href="#i-cart"/></svg>Orders</button>
+  <button type="button" data-v="orders" class="adv"><svg class="ic"><use href="#i-cart"/></svg>Orders</button>
   <button type="button" data-v="data"><svg class="ic"><use href="#i-cam"/></svg>Data</button>
 </nav>
 
@@ -520,18 +538,18 @@ function suggestions(m){var out=[],ci=Math.max(0,curIdx(m)),sp=smartPlan(m),cu=p
   var im=impact(m,i,'unconf');out.push({sev:im.bad?(im.at-ci<=1?3:2):1,icon:'phone',title:'Get a confirmed date for the '+q+' due in '+mLab(m,i)+who(m,i,'unconf'),why:im.txt+' Ask Planning for the supplier’s confirmed ETD and escalate to the supplier if it stays open.',btn:{act:'conf',i:i,label:'ETD confirmed'}});}
  var fr=m.n;for(i=0;i<m.n;i++)if(daysTo(orderBy(m,i))>=0){fr=i;break;}
  var lo=0,ng=-1;for(i=ci;i<Math.min(fr,m.n);i++){if(cu.close[i]<lo)lo=cu.close[i];if(ng<0&&cu.close[i]<-0.5)ng=i;}
- if(ng>=0){var need=Math.ceil(-lo/lot)*lot;out.push({sev:3,icon:'bolt',title:'Express supply needed: at least '+fmt(need)+U(m)+' before the end of '+mLab(m,Math.max(ng,fr-1)),why:'What is already ordered runs out in '+mLab(m,ng)+'. A normal order placed today lands about '+dLab(arriveIfToday(m))+', which is too late. Ask the supplier for stock on hand or a faster shipment, or use a second source.'});}
+ if(ng>=0){var need=Math.ceil(-lo/lot)*lot;out.push({k:'express',at:ng,need:need,sev:3,icon:'bolt',title:'Express supply needed: at least '+fmt(need)+U(m)+' before the end of '+mLab(m,Math.max(ng,fr-1)),why:'What is already ordered runs out in '+mLab(m,ng)+'. A normal order placed today lands about '+dLab(arriveIfToday(m))+', which is too late. Ask the supplier for stock on hand or a faster shipment, or use a second source.'});}
  var tI=-1,tC=9;for(i=ci;i<Math.min(fr,m.n-1);i++){if(full.close[i]<0)continue;var cv=cover(m,i,full.close[i]);if(cv<tC){tC=cv;tI=i;}}
- if(tI>=0&&tC<0.5)out.push({sev:tC<0.25?3:2,icon:'alert',title:'Stock is very thin at the end of '+mLab(m,tI)+': only '+fmt(full.close[tI])+U(m)+' left',why:'That is '+tC.toFixed(1)+' months of cover, even with every delivery on time. Any delay in the '+mLab(m,tI+1)+' deliveries'+who(m,tI+1,'conf')+who(m,tI+1,'unconf')+' stops production. Ask Planning to bring part of them forward.'});
+ if(tI>=0&&tC<0.5)out.push({k:'thin',at:tI,sev:tC<0.25?3:2,icon:'alert',title:'Stock is very thin at the end of '+mLab(m,tI)+': only '+fmt(full.close[tI])+U(m)+' left',why:'That is '+tC.toFixed(1)+' months of cover, even with every delivery on time. Any delay in the '+mLab(m,tI+1)+' deliveries'+who(m,tI+1,'conf')+who(m,tI+1,'unconf')+' stops production. Ask Planning to bring part of them forward.'});
  for(i=0;i<m.n;i++){if(m.req[i]<=0)continue;var d=daysTo(orderBy(m,i)),qq=fmt(m.req[i])+U(m),im2;
   if(i<ci){out.push({sev:2,icon:'file',title:'Update '+mLab(m,i)+': '+qq+' was never ordered',why:'That month is over. Correct the plan in the Data tab.'});continue;}
   if(d<0){im2=impact(m,i,'req');out.push({sev:im2.bad?3:2,icon:'alert',title:'Place the '+mLab(m,i)+' order now: '+qq+', '+(-d)+' days late',why:'It should have been ordered by '+dLab(orderBy(m,i))+'. '+im2.txt,btn:{act:'order',i:i,label:'Mark ordered'}});}
   else if(d<=45){var extra=sp.q[i]!==m.req[i]?' Planning asked '+fmt(m.req[i])+'; '+fmt(sp.q[i])+' is enough for '+m.cover+' months of cover.':'';
    out.push({sev:d<=14?2:1,icon:'clock',title:'Order '+qq+' for '+mLab(m,i)+' by '+dLab(orderBy(m,i)),why:(d===0?'Due today.':d+' days left.')+extra,btn:{act:'order',i:i,label:'Mark ordered'}});}}
  var tp=0,ts=0,k=0,f1=-1,l1=-1;for(i=0;i<m.n;i++){if(!sp.reach[i])continue;tp+=m.req[i];ts+=sp.q[i];if(m.req[i]>0){k++;if(f1<0)f1=i;l1=i;}}
- if(tp-ts>=lot)out.push({sev:0,icon:'spark',title:'You can buy about '+fmt(tp-ts)+U(m)+' less than planning asks',why:'The plan ends '+mLab(m,m.n-1)+' with '+cover(m,m.n-1,full.close[m.n-1]).toFixed(1)+' months of stock. Your target is '+m.cover+'. Review the quantities with Planning before you commit.'+(m.price>0?' Worth about '+fmt((tp-ts)*m.price)+' at your price.':'')});
+ if(tp-ts>=lot)out.push({k:'over',end:sp.end,sev:0,icon:'spark',title:'You can buy about '+fmt(tp-ts)+U(m)+' less than planning asks',why:'The plan ends '+mLab(m,m.n-1)+' with '+cover(m,m.n-1,full.close[m.n-1]).toFixed(1)+' months of stock. Your target is '+m.cover+'. Review the quantities with Planning before you commit.'+(m.price>0?' Worth about '+fmt((tp-ts)*m.price)+' at your price.':'')});
  else if(ts-tp>=lot)out.push({sev:2,icon:'alert',title:'The plan is about '+fmt(ts-tp)+U(m)+' short of your safety cover',why:'Planning’s quantities do not keep '+m.cover+' months of cover. See the Orders tab for the months.'});
- if(k>=3)out.push({sev:0,icon:'file',title:'Cover '+mLab(m,f1)+' to '+mLab(m,l1)+' with one contract: '+fmt(tp)+U(m),why:k+' deliveries. Sign by '+dLab(orderBy(m,f1))+' so the first call-off still meets the '+m.lead+'-month lead time.'+(m.price>0?' Contract value about '+fmt(tp*m.price)+'.':'')});
+ if(k>=3)out.push({k:'contract',at:f1,sev:0,icon:'file',title:'Cover '+mLab(m,f1)+' to '+mLab(m,l1)+' with one contract: '+fmt(tp)+U(m),why:k+' deliveries. Sign by '+dLab(orderBy(m,f1))+' so the first call-off still meets the '+m.lead+'-month lead time.'+(m.price>0?' Contract value about '+fmt(tp*m.price)+'.':'')});
  out.sort(function(a,b){return b.sev-a.sev;});return out;}
 
 /* ---------- delivery plan builder ---------- */
@@ -610,6 +628,51 @@ var GUIDE=[['1. Bring in the sheet','<div class="a1" style="position:absolute;in
 function showGuide(i){gI=Math.max(0,Math.min(GUIDE.length-1,i));var g=GUIDE[gI];$('gT').textContent=g[0];$('gStage').innerHTML=g[1];$('gP').textContent=g[2];$('gDots').innerHTML=GUIDE.map(function(_,k){return '<i'+(k===gI?' class="on"':'')+'></i>';}).join('');$('gBack').style.visibility=gI?'visible':'hidden';$('gNext').textContent=gI===GUIDE.length-1?'Start':'Next';$('ovGuide').classList.add('on');}
 function closeGuide(){$('ovGuide').classList.remove('on');try{localStorage.setItem('orderPlanner.guide','1');}catch(e){}}
 
+/* ---------- step player: an animation built from the current numbers ---------- */
+var pI=0,pTimers=[],pTips=[];
+function sceneFor(m,t){var full=project(m),cu=project(m,{req:false}),i;
+ if(t.btn&&t.btn.act==='conf'){i=t.btn.i;return {type:'tank',target:fwd(m,i,m.cover),ph:[['Stock at the start of '+mLab(m,i),full.open[i]],['End of '+mLab(m,i)+' if this delivery does not come',full.close[i]-m.unconf[i]],['End of '+mLab(m,i)+' when it arrives',full.close[i],m.unconf[i]]]};}
+ if(t.k==='express'){i=t.at;return {type:'tank',target:fwd(m,i,m.cover),ph:[['Stock at the start of '+mLab(m,i),cu.open[i]],['End of '+mLab(m,i)+' with only what is ordered',cu.close[i]],['With '+fmt(t.need)+U(m)+' express supply',cu.close[i]+t.need,t.need]]};}
+ if(t.k==='thin'){i=t.at;return {type:'tank',target:fwd(m,i,m.cover),ph:[['Stock at the start of '+mLab(m,i),full.open[i]],['Left at the end of '+mLab(m,i),full.close[i]],['Your safety level is '+fmt(fwd(m,i,m.cover))+U(m),full.close[i]]]};}
+ if(t.k==='over'){i=m.n-1;return {type:'tank',target:fwd(m,i,m.cover),ph:[['End stock if you buy what planning asks',full.close[i]],['End stock you actually need',t.end],['The difference is stock you do not have to buy',t.end]]};}
+ if(t.btn&&t.btn.act==='order'){i=t.btn.i;return {type:'line',ob:orderBy(m,i),need:mDate(m,i),lab:mLab(m,i),lead:m.lead};}
+ if(t.k==='contract'){i=t.at;return {type:'line',ob:orderBy(m,i),need:mDate(m,i),lab:mLab(m,i),lead:m.lead,sign:true};}
+ return null;}
+function drawTank(sc,u){var mx=sc.target,k;sc.ph.forEach(function(p){mx=Math.max(mx,p[1]);});mx=mx*1.12||1;var H=120,ty=24+H-Math.max(0,sc.target)/mx*H;
+ return '<svg viewBox="0 0 340 176" style="display:block;width:100%;max-width:440px;margin:0 auto;height:auto" aria-hidden="true">'+
+  '<rect x="46" y="24" width="96" height="'+H+'" rx="10" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.45)" stroke-width="2" id="tkBox"/>'+
+  '<clipPath id="tkClip"><rect x="48" y="26" width="92" height="'+(H-4)+'" rx="8"/></clipPath><g clip-path="url(#tkClip)"><rect id="tkLiq" x="48" y="26" width="92" height="'+(H-4)+'" fill="#36e0b6" style="transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.1s cubic-bezier(.3,.8,.3,1),fill .5s"/></g>'+
+  '<line x1="36" x2="152" y1="'+ty.toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="#ffc857" stroke-width="2" stroke-dasharray="5 4"/><text x="34" y="'+(ty+4).toFixed(1)+'" text-anchor="end" font-size="10" fill="#ffc857" font-family="Arial,sans-serif">safety</text>'+
+  '<text id="tkVal" x="172" y="78" font-size="26" font-weight="700" fill="#f3f6ff" font-family="Arial,sans-serif"></text><text x="172" y="98" font-size="12" fill="#a9b7d9" font-family="Arial,sans-serif">'+esc(u||'in stock')+'</text>'+
+  '<g id="tkTruck" style="transform:translateX(200px);opacity:0;transition:transform 1s ease-out,opacity .4s"><rect x="150" y="118" width="66" height="26" rx="6" fill="#5aa2ff"/><rect x="216" y="126" width="20" height="18" rx="4" fill="#8fc0ff"/><circle cx="166" cy="148" r="6" fill="#0b1c44" stroke="#fff" stroke-width="2"/><circle cx="222" cy="148" r="6" fill="#0b1c44" stroke="#fff" stroke-width="2"/><text id="tkTq" x="183" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#04203a" font-family="Arial,sans-serif"></text></g></svg>';}
+function drawLine(sc){var t=today0(),arr=new Date(t.getFullYear(),t.getMonth()+sc.lead,t.getDate()),late=daysTo(sc.ob)<0,a=Math.min(+t,+sc.ob),b=Math.max(+sc.need,late?+arr:+sc.need),pad=(b-a)*0.12||1,X=function(d){return 30+(d-(a-pad))/((b+pad)-(a-pad))*280;};
+ var mk=function(d,lab,col,up,id){var x=X(+d);return '<g'+(id?' id="'+id+'" style="opacity:0;transition:opacity .5s"':'')+'><line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+(up?62:90)+'" y2="'+(up?90:118)+'" stroke="'+col+'" stroke-width="2"/><circle cx="'+x.toFixed(1)+'" cy="90" r="6" fill="'+col+'"/><text x="'+Math.max(48,Math.min(292,x)).toFixed(1)+'" y="'+(up?42:134)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+col+'" font-family="Arial,sans-serif">'+lab[0]+'</text><text x="'+Math.max(48,Math.min(292,x)).toFixed(1)+'" y="'+(up?55:147)+'" text-anchor="middle" font-size="10" fill="#a9b7d9" font-family="Arial,sans-serif">'+lab[1]+'</text></g>';};
+ var from=late?X(+t):X(+sc.ob),to=late?X(+arr):X(+sc.need);
+ return {from:from,to:to,late:late,arr:arr,svg:'<svg viewBox="0 0 340 176" style="display:block;width:100%;max-width:440px;margin:0 auto;height:auto" aria-hidden="true"><line x1="20" x2="320" y1="90" y2="90" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round"/>'+
+  '<line id="lnPath" x1="'+from.toFixed(1)+'" x2="'+from.toFixed(1)+'" y1="90" y2="90" stroke="'+(late?'#ff6b6b':'#36e0b6')+'" stroke-width="5" stroke-linecap="round"/>'+
+  mk(t,['Today',t.getDate()+' '+MN[t.getMonth()]],'#f3f6ff',false)+mk(sc.ob,[sc.sign?'Sign by':'Order by',sc.ob.getDate()+' '+MN[sc.ob.getMonth()]+' '+String(sc.ob.getFullYear()).slice(2)],late?'#ff6b6b':'#ffc857',true)+mk(sc.need,['Needed',sc.lab],'#36e0b6',true,'lnNeed')+(late?mk(arr,['Arrives',arr.getDate()+' '+MN[arr.getMonth()]+' '+String(arr.getFullYear()).slice(2)],'#ff6b6b',false,'lnArr'):'')+
+  '<g id="lnTruck" style="transform:translateX('+(from-170).toFixed(1)+'px);transition:transform 1.6s ease-in-out"><rect x="152" y="68" width="26" height="14" rx="3" fill="#5aa2ff"/><rect x="178" y="72" width="9" height="10" rx="2" fill="#8fc0ff"/><circle cx="158" cy="84" r="3.5" fill="#fff"/><circle cx="181" cy="84" r="3.5" fill="#fff"/></g></svg>'};}
+function pClear(){pTimers.forEach(clearTimeout);pTimers=[];}
+function playScene(){pClear();var m=M(),t=pTips[pI],cap=$('pCap'),sc=t?sceneFor(m,t):null,st=$('pScene');if(!t)return;
+ if(!sc){st.innerHTML='<div style="display:grid;place-items:center;height:120px;color:var(--mint)"><svg class="ic" style="width:60px;height:60px"><use href="#i-'+t.icon+'"/></svg></div>';cap.textContent='';return;}
+ var say=function(n,txt){cap.innerHTML='<b>'+n+'</b>'+esc(txt);cap.style.animation='none';void cap.offsetWidth;cap.style.animation='';};
+ if(sc.type==='tank'){st.innerHTML=drawTank(sc,m.unit?m.unit+' in stock':'in stock');var mx=sc.target;sc.ph.forEach(function(p){mx=Math.max(mx,p[1]);});mx=mx*1.12||1;
+  var liq=document.getElementById('tkLiq'),val=document.getElementById('tkVal'),box=document.getElementById('tkBox'),trk=document.getElementById('tkTruck'),tq=document.getElementById('tkTq');
+  var step=function(k){var p=sc.ph[k],v=p[1];if(!liq)return;liq.style.transform='scaleY('+Math.max(0,Math.min(1,v/mx)).toFixed(3)+')';liq.style.fill=v<=0?'#ff6b6b':v<sc.target*0.98?'#ffc857':'#36e0b6';box.setAttribute('stroke',v<=0?'#ff6b6b':'rgba(255,255,255,.45)');
+   val.textContent=v<=0?'EMPTY':fmt(v);val.setAttribute('fill',v<=0?'#ff6b6b':'#f3f6ff');if(p[2]){tq.textContent=compact(p[2]);trk.style.opacity='1';trk.style.transform='translateX(0)';}else{trk.style.opacity='0';trk.style.transform='translateX(200px)';}
+   say((k+1)+'. ',p[0]+': '+(v<=0?'empty, short by '+fmt(-v):fmt(v))+U(m));};
+  var run=function(){step(0);pTimers.push(setTimeout(function(){step(1);},2300));pTimers.push(setTimeout(function(){step(2);},4800));pTimers.push(setTimeout(run,8600));};pTimers.push(setTimeout(run,60));}
+ else{var L=drawLine(sc);st.innerHTML=L.svg;var tr=document.getElementById('lnTruck'),pa=document.getElementById('lnPath'),nd=document.getElementById('lnNeed'),ar=document.getElementById('lnArr'),d=daysTo(sc.ob);
+  var run2=function(){if(!tr)return;tr.style.transition='none';tr.style.transform='translateX('+(L.from-170).toFixed(1)+'px)';pa.setAttribute('x2',L.from.toFixed(1));nd.style.opacity='0';if(ar)ar.style.opacity='0';void tr.getBoundingClientRect();tr.style.transition='';
+   say('1. ',L.late?(sc.sign?'The sign-by date':'The order-by date')+' was '+dLab(sc.ob)+', '+(-d)+' days ago':(sc.sign?'Sign by ':'Order by ')+dLab(sc.ob)+': '+(d===0?'that is today':d+' days left'));
+   pTimers.push(setTimeout(function(){nd.style.opacity='1';tr.style.transform='translateX('+(L.to-170).toFixed(1)+'px)';pa.setAttribute('x2',L.to.toFixed(1));say('2. ','The supplier needs '+sc.lead+' months to deliver');},2300));
+   pTimers.push(setTimeout(function(){if(ar)ar.style.opacity='1';var lateBy=Math.round((L.arr-sc.need)/864e5);say('3. ',L.late?'Ordered today it arrives about '+dLab(L.arr)+', '+(lateBy>0?lateBy+' days after '+sc.lab+' starts':'in time')+'. Ask for a faster shipment':'It arrives in time for '+sc.lab);},4800));
+   pTimers.push(setTimeout(run2,8600));};pTimers.push(setTimeout(run2,60));}}
+function renderPlayer(tips){pTips=tips;var box=$('player');if(!tips.length){pClear();box.style.display='none';return;}box.style.display='';pI=Math.max(0,Math.min(tips.length-1,pI));var t=tips[pI];
+ $('pStep').textContent='Step '+(pI+1)+' of '+tips.length;var tg=$('pTag');tg.textContent=SEVN[t.sev];tg.className='tag';tg.parentNode.className='ph s'+t.sev;
+ $('pTitle').textContent=t.title;$('pWhy').textContent=t.why;var d=$('pDo');if(t.btn){d.style.display='';d.dataset.act=t.btn.act;d.dataset.i=t.btn.i;$('pDoT').textContent=t.btn.act==='conf'?'Done: date is confirmed':'Done: order is placed';}else{d.style.display='none';d.removeAttribute('data-act');}
+ $('pBack').disabled=pI===0;$('pNext').disabled=pI===tips.length-1;playScene();}
+
 /* ---------- TODAY ---------- */
 var SEVN=['Smart buy','Plan ahead','This month','Urgent'];
 function renderToday(){var m=M(),tips=suggestions(m);lastTips=tips;
@@ -624,12 +687,8 @@ function renderToday(){var m=M(),tips=suggestions(m);lastTips=tips;
  var rows=[['Only confirmed deliveries',rc,'var(--blue)'],['Plus ordered, not yet confirmed',ru,'var(--orange)'],['Full plan, everything on time',rf,'var(--mint)']];
  $('run').innerHTML=rows.map(function(r){return '<div class="r"><div class="l"><span>'+r[0]+'</span><b>'+(r[1].full?'Whole plan, to '+mLab(m,m.n-1):r[1].days+' days, until '+dLab(r[1].date))+'</b></div><div class="bar"><i data-w="'+Math.min(100,Math.max(2,r[1].days/horizon*100)).toFixed(1)+'" style="background:'+r[2]+'"></i></div></div>';}).join('');
  requestAnimationFrame(function(){Array.prototype.forEach.call($('run').querySelectorAll('i'),function(b){b.style.width=b.dataset.w+'%';});});
- var GN=[['Smart buying','save money, no rush'],['Plan ahead','coming up'],['This month','do not let it slip'],['Do today','stock is at risk']],th='',no=0,sv;
- var card=function(t){no++;return '<div class="tip s'+t.sev+'"><div class="b">'+ic(t.icon)+'</div><div><div class="t">'+no+'. '+esc(t.title)+'</div><div class="w">'+esc(t.why)+'</div>'+(t.btn?'<div class="a"><button type="button" data-act="'+t.btn.act+'" data-i="'+t.btn.i+'">'+ic('check')+t.btn.label+'</button></div>':'')+'</div></div>';};
- for(sv=3;sv>=0;sv--){var g=tips.filter(function(t){return t.sev===sv;});if(!g.length)continue;var cards=g.map(card).join('');
-  if(sv>=2||top<2)th+='<div class="grp g'+sv+'"><i></i>'+GN[sv][0]+' ('+g.length+')<span>'+GN[sv][1]+'</span></div><div class="tips">'+cards+'</div>';
-  else th+='<details class="more"><summary><span class="grp g'+sv+'" style="margin:0"><i></i>'+GN[sv][0]+' ('+g.length+')<span>'+GN[sv][1]+'</span></span></summary><div class="in">'+cards+'</div></details>';}
- $('tips').innerHTML=th||'<p class="sub" style="margin:0">Nothing to do. Every delivery is confirmed and every order is placed.</p>';
+ renderPlayer(tips);
+ $('tips').innerHTML=tips.length?tips.map(function(t,i){return '<button type="button" class="stp s'+t.sev+(i===pI?' on':'')+'" data-step="'+i+'"><span class="n">'+(i+1)+'</span><span>'+esc(t.title)+'</span></button>';}).join(''):'<p class="sub" style="margin:0">Nothing to do. Every delivery is confirmed and every order is placed.</p>';
  var b=$('bdg');b.style.display=urgent?'grid':'none';b.textContent=urgent;
  var tc=sum(m.conf),tu=sum(m.unconf),tr=sum(m.req),tot=tc+tu+tr,full=project(m),pc=function(x){return tot?Math.round(x/tot*100)+'%':'0%';};
  $('pipeSub').textContent=fmt(tot)+U(m)+' planned in, '+fmt(sum(m.cons))+U(m)+' planned out.';
@@ -826,9 +885,9 @@ function initCaps(){if(!(window.claude&&typeof window.claude.use==='function')){
 
 /* ---------- events ---------- */
 function bind(id,ev,fn){$(id).addEventListener(ev,fn);}
-function go(v){Array.prototype.forEach.call(document.querySelectorAll('.view'),function(e){e.classList.toggle('on',e.id==='v-'+v);});
+function go(v){if(v!=='today')pClear();Array.prototype.forEach.call(document.querySelectorAll('.view'),function(e){e.classList.toggle('on',e.id==='v-'+v);});
  Array.prototype.forEach.call(document.querySelectorAll('.nav button'),function(b){b.classList.toggle('on',b.dataset.v===v);});
- window.scrollTo(0,0);if(v==='plan')renderChart(true);if(v==='today'){renderToday();renderSky();}}
+ window.scrollTo(0,0);if(v==='plan')renderChart(true);if(v==='today'){renderToday();renderSky();}if(document.body.classList.contains('simple')&&(v==='plan'||v==='orders'))return go('today');}
 document.querySelector('.nav').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b)go(b.dataset.v);});
 bind('matSel','change',function(e){S.cur=e.target.value;selM=null;all();});
 bind('btnAdd','click',function(){var nm=$('newName').value.trim();if(!nm){$('newName').focus();return;}var c=M(),z=function(){var a=[];for(var i=0;i<c.n;i++)a.push(0);return a;};
@@ -873,15 +932,16 @@ var applyArm=false;
 bind('btnApply','click',function(){var t=$('applyT');if(!applyArm){applyArm=true;t.textContent='Tap again to replace the plan';setTimeout(function(){applyArm=false;t.textContent='Use this plan';},4000);return;}
  applyArm=false;var m=M(),bp=buildPlan(m);for(var i=bp.ci;i<m.n;i++)m.req[i]=bp.q[i];buildGrid();derived();changed();t.textContent='Plan applied';setTimeout(function(){t.textContent='Use this plan';},2000);});
 bind('btnCopyPlan','click',function(){var done=function(ok){$('copyPT').textContent=ok?'Copied':'Copy not allowed here';setTimeout(function(){$('copyPT').textContent='Copy for Planning';},2000);};try{navigator.clipboard.writeText(planText(M())).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}});
+bind('pBack','click',function(){pI--;renderToday();});bind('pNext','click',function(){pI++;renderToday();});bind('pReplay','click',playScene);
+$('tips').addEventListener('click',function(e){var b=e.target.closest('button[data-step]');if(!b)return;pI=+b.dataset.step;renderToday();$('player').scrollIntoView({behavior:'smooth',block:'start'});});
 bind('btnPoster','click',openPoster);bind('btnDl','click',dlPoster);bind('btnPClose','click',function(){$('ovPoster').classList.remove('on');});
 bind('btnGuide','click',function(){showGuide(0);});bind('gBack','click',function(){showGuide(gI-1);});bind('gNext','click',function(){if(gI===GUIDE.length-1)closeGuide();else showGuide(gI+1);});
 $('ovGuide').addEventListener('click',function(e){if(e.target===this)closeGuide();});$('ovPoster').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
-function setSimple(on){document.body.classList.toggle('simple',on);$('btnSimple').setAttribute('aria-pressed',on?'true':'false');$('simpleT').textContent=on?'Full view':'Simple view';try{localStorage.setItem('orderPlanner.simple',on?'1':'0');}catch(e){}}
+function setSimple(on){document.body.classList.toggle('simple',on);if(on){var cur=document.querySelector('.view.on');if(cur&&(cur.id==='v-plan'||cur.id==='v-orders'))go('today');}$('btnSimple').setAttribute('aria-pressed',on?'true':'false');$('simpleT').textContent=on?'Full view':'Simple view';try{localStorage.setItem('orderPlanner.simple',on?'1':'0');}catch(e){}}
 bind('btnSimple','click',function(){setSimple(!document.body.classList.contains('simple'));});
-try{if(localStorage.getItem('orderPlanner.simple')==='1')setSimple(true);}catch(e){}
+var sv='1';try{sv=localStorage.getItem('orderPlanner.simple')||'1';}catch(e){}setSimple(sv==='1');
 
 loadLocal();all();initCaps();
-try{if(!localStorage.getItem('orderPlanner.guide'))showGuide(0);}catch(e){}
 })();
 </script>
 </body>
