@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procurement order planner</title>
+<meta name="claude:search" content="A procurement ordering and contracting planner for direct materials with a dark liquid-glass look. You upload a picture of the planning team's monthly forecast sheet, or type or paste the numbers, and it reads the data, checks it, and shows how long stock lasts, stock-out risk, order-by dates from the supplier lead time, ranked recommendations, a what-if stress test and contract volumes. Four stacked tabs: Today, Plan, Orders, Data. Also called a supply plan, delivery plan, MRP view or order calendar.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* One visual world: deep navy with mint and blue light behind frosted glass panels. One stacked column, four tabs in a floating glass bar. */
+:root{color-scheme:dark;--bg0:#070f2b;--bg1:#0b2147;--ink:#f3f6ff;--muted:#a9b7d9;--glass:rgba(255,255,255,.075);--glass2:rgba(255,255,255,.13);--edge:rgba(255,255,255,.2);--mint:#36e0b6;--blue:#5aa2ff;--orange:#ff9a57;--violet:#b39bff;--good:#3ddc84;--warn:#ffc857;--crit:#ff6b6b;
+--fd:"Outfit","Manrope",system-ui,sans-serif;--fb:"Manrope",system-ui,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg0)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 15px/1.5 var(--fb);font-variant-numeric:tabular-nums;background:radial-gradient(900px 600px at 85% -10%,rgba(54,224,182,.28),transparent 60%),radial-gradient(800px 700px at -10% 30%,rgba(90,162,255,.32),transparent 60%),radial-gradient(700px 600px at 70% 100%,rgba(179,155,255,.22),transparent 60%),linear-gradient(160deg,var(--bg0),var(--bg1));background-attachment:fixed}
+.wrap{max-width:820px;margin:0 auto;padding:16px 16px 120px;display:flex;flex-direction:column;gap:14px}
+.glass{background:linear-gradient(145deg,var(--glass2),var(--glass));border:1px solid var(--edge);border-radius:24px;padding:18px;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 40px rgba(0,0,10,.28)}
+h1,h2,h3{font-family:var(--fd);margin:0;text-wrap:balance}
+h2{font-size:18px;font-weight:600;display:flex;align-items:center;gap:11px}
+h2>.ic{width:36px;height:36px;padding:8px;border-radius:12px;background:linear-gradient(135deg,rgba(54,224,182,.32),rgba(90,162,255,.32));border:1px solid var(--edge);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.glass{position:relative}.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 36%);pointer-events:none}
+.grp{display:flex;align-items:center;gap:8px;font:600 12.5px var(--fd);letter-spacing:.1em;text-transform:uppercase;margin:14px 0 8px}.grp:first-child{margin-top:0}.grp i{width:9px;height:9px;border-radius:50%;background:currentColor}.grp span{color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none}
+.g3{color:var(--crit)}.g2{color:var(--warn)}.g1{color:var(--blue)}.g0{color:var(--mint)}
+details.more{margin-top:12px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}details.more>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center}details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none}details.more[open]>summary::after{transform:rotate(-135deg)}details.more>.in{padding:0 12px 12px;display:flex;flex-direction:column;gap:9px}
+.sub{color:var(--muted);font-size:13.5px;margin:8px 0 12px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input,select,button{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--edge);background:rgba(255,255,255,.1);border-radius:14px;padding:9px 14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:transform .15s,background .15s}
+button:hover{background:rgba(255,255,255,.18)}button:active{transform:scale(.97)}
+button.pri{background:linear-gradient(135deg,var(--mint),#22b8d8);color:#04203a;border-color:transparent}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.view{display:none;flex-direction:column;gap:14px}.view.on{display:flex}
+.view.on>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}.view.on>*:nth-child(2){animation-delay:.05s}.view.on>*:nth-child(3){animation-delay:.1s}.view.on>*:nth-child(4){animation-delay:.15s}.view.on>*:nth-child(n+5){animation-delay:.2s}
+@keyframes rise{from{opacity:.2;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 10h4l4 3v3h-8z"/><circle cx="6.5" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8zM18.5 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#17307a,#0c1f5c);border:1px solid var(--edge);display:grid;place-items:center;color:var(--mint);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.brand .e{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.brand h1{font-size:22px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.top select{background:rgba(255,255,255,.1);border:1px solid var(--edge);border-radius:14px;padding:9px 12px;max-width:190px}
+.top select option{color:#111}
+</style>
+<header class="top">
+  <div class="brand"><div class="logo"><svg class="ic" style="width:24px;height:24px"><use href="#i-box"/></svg></div>
+    <div><div class="e">Order planner</div><h1 id="hName">MH &amp; High Pro</h1></div></div>
+  <select id="matSel" aria-label="Material"></select>
+</header>
+
+<!-- ================= TODAY ================= -->
+<section class="view on" id="v-today">
+<style>
+.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{width:128px;height:128px;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.14)}.ring .fg{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .n{font:700 32px/1 var(--fd)}.ring .u{font-size:11.5px;color:var(--muted);margin-top:3px}
+.verdict{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:5px 13px;font-weight:700;font-size:13.5px}
+.verdict.crit{background:rgba(255,107,107,.18);color:var(--crit)}.verdict.warn{background:rgba(255,200,87,.18);color:var(--warn)}.verdict.good{background:rgba(61,220,132,.18);color:var(--good)}
+.verdict .dot{width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hero h2{font-size:22px;margin:8px 0 4px;display:block}
+.hero p{margin:0;color:var(--muted);font-size:14.5px}
+@media (max-width:460px){.hero{grid-template-columns:1fr;justify-items:start}.ring{width:112px;height:112px}}
+.run{display:flex;flex-direction:column;gap:12px}
+.run .r .l{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:5px}.run .r .l b{font-weight:700}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.tips{display:flex;flex-direction:column;gap:10px}
+.tip{display:grid;grid-template-columns:auto 1fr;gap:12px;border-radius:18px;padding:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.tip .b{width:40px;height:40px;border-radius:13px;display:grid;place-items:center}
+.tip.s3 .b{background:rgba(255,107,107,.2);color:var(--crit)}.tip.s2 .b{background:rgba(255,200,87,.2);color:var(--warn)}.tip.s1 .b{background:rgba(90,162,255,.2);color:var(--blue)}.tip.s0 .b{background:rgba(54,224,182,.18);color:var(--mint)}
+.tip .t{font-weight:700;font-size:15px;line-height:1.3}.tip .w{color:var(--muted);font-size:13.5px;margin-top:3px}
+.tip .a{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:2px 9px}
+.s3 .tag{background:rgba(255,107,107,.18);color:var(--crit)}.s2 .tag{background:rgba(255,200,87,.18);color:var(--warn)}.s1 .tag{background:rgba(90,162,255,.18);color:var(--blue)}.s0 .tag{background:rgba(54,224,182,.16);color:var(--mint)}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:640px){.nums{grid-template-columns:repeat(4,1fr)}}
+.num{border-radius:20px;padding:14px;background:linear-gradient(145deg,var(--glass2),var(--glass));border:1px solid var(--edge);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.num .k{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}.num .k .ic{width:16px;height:16px}
+.num .v{font:600 21px/1.2 var(--fd);margin-top:5px}.num .x{font-size:12px;color:var(--muted)}
+.pipe{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:3px;margin:4px 0 10px}.pipe i{display:block;min-width:3px;border-radius:99px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}.lg span{display:inline-flex;align-items:center;gap:6px}.lg b{color:var(--ink)}
+.sw{width:11px;height:11px;border-radius:4px;display:inline-block}.swl{width:18px;height:0;border-top:2.5px solid var(--ink);display:inline-block}
+</style>
+  <div class="glass hero">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="50"/><circle class="fg" id="ringFg" cx="60" cy="60" r="50" stroke="var(--mint)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg><div class="c"><div class="n" id="ringN">–</div><div class="u">days of<br>secured stock</div></div></div>
+    <div><span class="verdict" id="verdict"><i class="dot"></i><span id="verdictT"></span></span><h2 id="heroT"></h2><p id="heroP"></p></div>
+  </div>
+  <div class="nums" id="nums"></div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-clock"/></svg>How long does the stock last?</h2>
+    <p class="sub">Counted from today, in three cases.</p>
+    <div class="run" id="run"></div>
+  </div>
+  <div class="glass">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2><svg class="ic"><use href="#i-spark"/></svg>What to do, in order</h2><button type="button" id="btnCopy"><svg class="ic"><use href="#i-copy"/></svg><span id="copyT">Copy summary</span></button></div>
+    <p class="sub">Grouped by urgency. Each step says why.</p>
+    <div id="tips"></div>
+  </div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-truck"/></svg>Deliveries in this plan</h2>
+    <p class="sub" id="pipeSub"></p>
+    <div class="pipe" id="pipe"></div><div class="lg" id="pipeLg"></div>
+  </div>
+</section>
+
+<!-- ================= PLAN ================= -->
+<section class="view" id="v-plan">
+<style>
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;padding:2px 0 12px}
+.mo{border-radius:18px;padding:10px 6px;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mo .ml{font-size:12.5px;font-weight:700}.mo .mc{font-size:11.5px;color:var(--muted)}
+.mo.g .ic{color:var(--good)}.mo.w .ic{color:var(--warn)}.mo.c .ic{color:var(--crit)}
+.mo.sel{background:rgba(255,255,255,.2);border-color:var(--mint)}.mo.now .ml::after{content:" •";color:var(--mint)}
+.md{display:grid;grid-template-columns:1fr auto;gap:5px 14px;font-size:14px;border-radius:18px;padding:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.md .h{grid-column:1/-1;font:600 16px var(--fd);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.md b{text-align:right}.md .tot{border-top:1px solid var(--edge);padding-top:5px;font-weight:700}
+.chartScroll{overflow-x:auto}.chartIn{min-width:640px;position:relative}
+#chart{display:block;width:100%;height:auto}
+#chart .draw{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 1.4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#tipBox{position:absolute;pointer-events:none;background:rgba(10,20,50,.92);border:1px solid var(--edge);border-radius:14px;padding:9px 11px;font-size:12.5px;display:none;min-width:200px;z-index:2}
+#tipBox table{border-collapse:collapse;width:100%}#tipBox td:last-child{text-align:right;font-weight:700;padding-left:12px}#tipBox .h{font-weight:700;margin-bottom:4px}
+.stress{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 22px}
+.stress label{font-size:14px;display:flex;flex-direction:column;gap:7px}.stress input{width:100%;accent-color:var(--mint)}
+#stressOut{grid-column:1/-1;margin:0;font-size:14.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip.crit{background:rgba(255,107,107,.18);color:var(--crit)}.chip.warn{background:rgba(255,200,87,.18);color:var(--warn)}.chip.good{background:rgba(61,220,132,.18);color:var(--good)}
+</style>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-cal"/></svg>Month by month</h2>
+    <p class="sub">Green is safe, amber is under your safety cover, red is a stock-out. Tap a month.</p>
+    <div class="strip" id="strip"></div>
+    <div class="md" id="md"></div>
+  </div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-chart"/></svg>Stock over the year</h2>
+    <p class="sub">Bars are deliveries. Lines are stock at month end.</p>
+    <div class="lg" style="margin-bottom:8px">
+      <span><i class="sw" style="background:var(--blue)"></i>Confirmed</span><span><i class="sw" style="background:var(--orange)"></i>Not confirmed</span><span><i class="sw" style="background:var(--mint)"></i>Not ordered</span>
+      <span><i class="swl"></i>Stock, full plan</span><span><i class="swl" style="border-top:2.5px dashed var(--muted)"></i>Confirmed only</span><span><i class="swl" style="border-top:2px dotted var(--muted)"></i>Safety level</span>
+      <span id="lgStress" style="display:none"><i class="swl" style="border-top:2.5px dashed var(--violet)"></i>What-if</span>
+    </div>
+    <div class="chartScroll"><div class="chartIn"><svg id="chart" viewBox="0 0 920 340" role="img" aria-label="Projected stock and deliveries by month"></svg><div id="tipBox"></div></div></div>
+  </div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-bolt"/></svg>What if things go wrong?</h2>
+    <p class="sub">Test the plan before it happens.</p>
+    <div class="stress">
+      <label>Open deliveries arrive late by <span><b id="slipV">0</b> month(s)</span><input id="slip" type="range" min="0" max="3" step="1" value="0"></label>
+      <label>Consumption runs <span><b id="pctV">0%</b> against forecast</span><input id="pct" type="range" min="-20" max="30" step="5" value="0"></label>
+      <p id="stressOut"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ORDERS ================= -->
+<section class="view" id="v-orders">
+<style>
+.list{display:flex;flex-direction:column;gap:9px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;border-radius:18px;padding:12px 13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.row .b{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.row.crit .b{background:rgba(255,107,107,.2);color:var(--crit)}.row.warn .b{background:rgba(255,200,87,.2);color:var(--warn)}.row.good .b{background:rgba(61,220,132,.16);color:var(--good)}
+.row .t{font-weight:700}.row .m{font-size:13px;color:var(--muted)}
+.row>button{padding:8px 11px;font-size:13.5px}
+@media (max-width:420px){.row{grid-template-columns:1fr auto}.row .b{display:none}}
+table.plain{border-collapse:collapse;width:100%;font-size:14px}
+.plain th,.plain td{padding:8px 6px;text-align:right;border-bottom:1px solid rgba(255,255,255,.12);white-space:nowrap}
+.plain th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.plain th:first-child,.plain td:first-child{text-align:left}.plain tfoot td{font-weight:700;border-bottom:0;border-top:1px solid var(--edge)}
+.pos{color:var(--good);font-weight:700}.negt{color:var(--crit);font-weight:700}
+.note{border-radius:16px;padding:11px 13px;background:rgba(54,224,182,.1);border:1px solid rgba(54,224,182,.3);font-size:14.5px;margin:0 0 12px}
+</style>
+  <div class="glass"><h2><svg class="ic"><use href="#i-phone"/></svg>Waiting for supplier confirmation</h2><p class="sub">Ordered, but no confirmed date yet.</p><div class="list" id="actChase"></div></div>
+  <div class="glass"><h2><svg class="ic"><use href="#i-cart"/></svg>Order calendar</h2><p class="sub">Order-by date is the start of the delivery month minus the lead time.</p><div id="actOrder"></div></div>
+  <div class="glass"><h2><svg class="ic"><use href="#i-spark"/></svg>Is planning asking for the right quantity?</h2><p class="sub">Asked by planning, against the least that keeps your safety cover. Late months stay as asked.</p><p class="note" id="smartNote"></p><div style="overflow-x:auto"><table class="plain" id="smartTbl"></table></div></div>
+  <div class="glass"><h2><svg class="ic"><use href="#i-file"/></svg>Contract volumes</h2><p class="sub">Volume per quarter and the latest date to sign.</p><div style="overflow-x:auto"><table class="plain" id="conTbl"></table></div></div>
+</section>
+
+<!-- ================= DATA ================= -->
+<section class="view" id="v-data">
+<style>
+.drop{border:2px dashed rgba(255,255,255,.35);border-radius:20px;padding:22px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:background .2s,border-color .2s}
+.drop:hover,.drop.over{background:rgba(255,255,255,.08);border-color:var(--mint)}
+.drop .big{width:54px;height:54px;border-radius:18px;background:rgba(54,224,182,.16);color:var(--mint);display:grid;place-items:center}.drop .big .ic{width:28px;height:28px}
+.scan{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--edge);margin-top:12px;display:none}
+.scan img{display:block;width:100%;max-height:230px;object-fit:contain;background:#fff}
+.scan.busy::after{content:"";position:absolute;left:0;right:0;height:42%;top:-42%;background:linear-gradient(180deg,transparent,rgba(54,224,182,.45),transparent);animation:scan 1.6s linear infinite}
+@keyframes scan{to{top:100%}}
+#aiMsg{margin:10px 0 0;font-size:14px}
+.checks{display:flex;flex-direction:column;gap:6px;margin:12px 0}.checks div{display:flex;gap:8px;align-items:flex-start;font-size:14px}.checks .ok{color:var(--good)}.checks .no{color:var(--warn)}.checks span{color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.rules label,.hz label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);font-weight:600}
+.rules input,.hz input,#newName{border:1px solid var(--edge);background:rgba(255,255,255,.08);border-radius:13px;padding:9px 11px;width:100%;font-weight:700;color:var(--ink)}
+.gridScroll{overflow-x:auto;border:1px solid var(--edge);border-radius:16px}
+table.grid{border-collapse:collapse;font-size:13.5px;width:100%}
+.grid th,.grid td{padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.1)}
+.grid thead th{background:rgba(255,255,255,.12);font-weight:700}
+.grid th:first-child,.grid td:first-child{text-align:left;position:sticky;left:0;background:#12265a;font-weight:700;z-index:1}
+.grid thead th.now{box-shadow:inset 0 -3px 0 var(--mint)}
+.grid input{width:88px;text-align:right;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);border-radius:9px;padding:5px 7px;color:var(--ink)}
+.grid td.neg{color:var(--crit);font-weight:700}.grid td.low{color:var(--warn);font-weight:700}
+.grid .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.hz{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.mat{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#newName{max-width:230px}
+#saveState{font-size:12.5px;color:var(--muted)}
+</style>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-cam"/></svg>Read a planning sheet from a picture</h2>
+    <p class="sub">Take a screenshot or photo of the sheet planning sends you. The app reads every number, checks that the stock adds up, and builds the plan.</p>
+    <label class="drop" id="drop" for="pic"><span class="big"><svg class="ic"><use href="#i-cam"/></svg></span><b>Choose or drop a picture</b><span class="sub" style="margin:0">PNG or JPG of the monthly sheet</span></label>
+    <input id="pic" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
+    <div class="scan" id="scan"><img id="scanImg" alt="Uploaded planning sheet"></div>
+    <p id="aiMsg" role="status"></p>
+    <div id="review"></div>
+  </div>
+  <div class="glass">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2><svg class="ic"><use href="#i-sliders"/></svg>Planning rules</h2><span id="saveState"></span></div>
+    <p class="sub">Every screen recalculates from these.</p>
+    <div class="rules">
+      <label>Material name<input id="rName" type="text"></label>
+      <label>Unit<input id="rUnit" type="text"></label>
+      <label>Lead time (months)<input id="rLead" type="number" min="0" max="18" step="1"></label>
+      <label>Safety cover (months)<input id="rCover" type="number" min="0" max="6" step="0.25"></label>
+      <label>Order lot size<input id="rLot" type="number" min="1" step="1000"></label>
+      <label>Price per unit (optional)<input id="rPrice" type="number" min="0" step="0.01"></label>
+    </div>
+  </div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-file"/></svg>The numbers</h2>
+    <p class="sub">Type over any box, or copy a row in Excel, click the first month here and paste.</p>
+    <div class="hz"><label>First month<input id="hzStart" type="month"></label><label>Number of months<input id="hzN" type="number" min="3" max="24" step="1" style="width:110px"></label></div>
+    <div class="gridScroll"><table class="grid" id="grid"></table></div>
+  </div>
+  <div class="glass">
+    <h2><svg class="ic"><use href="#i-box"/></svg>Materials</h2>
+    <p class="sub">Keep one plan per material. Switch at the top of the screen.</p>
+    <div class="mat"><input id="newName" placeholder="New material name" aria-label="New material name"><button type="button" id="btnAdd">Add material</button><button type="button" id="btnDel">Delete this material</button></div>
+  </div>
+</section>
+
+</div>
+
+<style>
+.nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(14,26,66,.62);border:1px solid var(--edge);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 40px rgba(0,0,10,.5);z-index:10;width:min(430px,calc(100% - 24px))}
+.nav button{flex:1;flex-direction:column;gap:3px;border:0;background:transparent;border-radius:20px;padding:8px 4px;font-size:11.5px;color:var(--muted);position:relative}
+.nav button.on{background:rgba(255,255,255,.18);color:var(--ink)}.nav button.on .ic{color:var(--mint)}
+.nav .bdg{position:absolute;top:4px;right:calc(50% - 22px);min-width:17px;height:17px;border-radius:99px;background:var(--crit);color:#fff;font-size:10.5px;font-weight:700;display:none;place-items:center;padding:0 4px}
+</style>
+<nav class="nav" aria-label="Sections">
+  <button type="button" data-v="today" class="on"><svg class="ic"><use href="#i-home"/></svg>Today<span class="bdg" id="bdg"></span></button>
+  <button type="button" data-v="plan"><svg class="ic"><use href="#i-chart"/></svg>Plan</button>
+  <button type="button" data-v="orders"><svg class="ic"><use href="#i-cart"/></svg>Orders</button>
+  <button type="button" data-v="data"><svg class="ic"><use href="#i-cam"/></svg>Data</button>
+</nav>
+
+<script>
+(function(){
+"use strict";
+var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DEF={id:'mh-high-pro',name:'MH & High Pro',unit:'kg',start:'2026-11',n:14,opening:398175,
+ conf:[300000,350000,100000,0,0,0,0,0,0,0,0,0,0,0],
+ unconf:[0,500000,675000,0,0,0,0,0,0,0,0,0,0,0],
+ req:[0,0,0,800000,400000,0,1000000,500000,500000,500000,500000,500000,500000,500000],
+ cons:[499510,629270,320239,626482,574320,342058,365118,558440,476059,462987,625345,459711,423722,476504],
+ lead:4,cover:1.5,lot:25000,price:0};
+var ROWS=[['conf','Confirmed ETD','var(--blue)'],['unconf','Still not confirmed','var(--orange)'],['req','Requirements','var(--mint)'],['cons','Planned consumption','']];
+var S={mats:[JSON.parse(JSON.stringify(DEF))],cur:DEF.id};
+var stress={slip:0,pct:0},selM=null,lastTips=[];
+var db=null,dbOk=false,saveT=null,saving=false,pendingSave=false,sampler=null,aiState='wait';
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function ic(n){return '<svg class="ic"><use href="#i-'+n+'"/></svg>';}
+function fmt(n){return Math.round(n).toLocaleString('en-US');}
+function num(v){if(typeof v==='number')return isFinite(v)?v:0;var s=String(v==null?'':v).replace(/[,\s ]/g,'');if(s===''||s==='-')return 0;var x=parseFloat(s);return isFinite(x)?x:0;}
+function M(){for(var i=0;i<S.mats.length;i++)if(S.mats[i].id===S.cur)return S.mats[i];S.cur=S.mats[0].id;return S.mats[0];}
+function clean(o){var m={};m.id=String(o.id||('m'+Date.now()));m.name=String(o.name||'Material').slice(0,60);m.unit=String(o.unit==null?'':o.unit).slice(0,12);
+ m.start=/^\d{4}-\d{2}$/.test(o.start)?o.start:DEF.start;m.n=Math.min(24,Math.max(3,Math.round(num(o.n))||14));m.opening=num(o.opening);
+ ['conf','unconf','req','cons'].forEach(function(k){var a=Array.isArray(o[k])?o[k]:[];m[k]=[];for(var i=0;i<m.n;i++)m[k].push(Math.max(0,num(a[i])));});
+ m.lead=Math.min(18,Math.max(0,Math.round(num(o.lead))));m.cover=Math.min(6,Math.max(0,num(o.cover)));m.lot=Math.max(1,num(o.lot)||1);m.price=Math.max(0,num(o.price));return m;}
+function U(m){return m.unit?(' '+m.unit):'';}
+
+/* ---------- dates ---------- */
+function ym(m){var p=m.start.split('-');return {y:+p[0],mo:+p[1]};}
+function mDate(m,i){var s=ym(m);return new Date(s.y,s.mo-1+i,1);}
+function mLab(m,i){var d=mDate(m,i);return MN[d.getMonth()]+'-'+String(d.getFullYear()).slice(2);}
+function dLab(d){return d.getDate()+' '+MN[d.getMonth()]+' '+d.getFullYear();}
+function today0(){var t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate());}
+function orderBy(m,i){var s=ym(m);return new Date(s.y,s.mo-1+i-m.lead,1);}
+function daysTo(d){return Math.round((d-today0())/864e5);}
+function curIdx(m){var t=today0(),s=ym(m);return (t.getFullYear()-s.y)*12+t.getMonth()-(s.mo-1);}
+function arriveIfToday(m){var t=today0();return new Date(t.getFullYear(),t.getMonth()+m.lead,t.getDate());}
+
+/* ---------- engine ---------- */
+function project(m,o){o=o||{};var n=m.n,del=[],i;for(i=0;i<n;i++)del.push(0);
+ var useC=o.conf!==false,useU=o.unconf!==false,useR=o.req!==false,slip=o.slip||0,pct=o.pct||0;
+ for(i=0;i<n;i++){if(useC)del[i]+=m.conf[i];var u=useU?m.unconf[i]:0,r=useR?m.req[i]:0;
+  if(o.skip&&o.skip.i===i){if(o.skip.k==='unconf')u=0;else r=0;}
+  if(i+slip<n)del[i+slip]+=u+r;}
+ var open=[],close=[],s=m.opening;for(i=0;i<n;i++){open.push(s);s=s+del[i]-m.cons[i]*(1+pct/100);close.push(s);}
+ return {open:open,close:close,del:del};}
+function consAt(m,i,pct){var f=1+(pct||0)/100;if(i<m.n)return m.cons[i]*f;var t=0,c=0;for(var k=m.n-1;k>=0&&c<3;k--){t+=m.cons[k];c++;}return c?t/c*f:0;}
+function fwd(m,i,months){var t=0,k=i+1,r=months;while(r>0){t+=consAt(m,k)*Math.min(1,r);r-=1;k++;}return t;}
+function cover(m,i,stock){if(stock<=0)return 0;var c=0,k=i+1,s=stock;while(c<12){var d=consAt(m,k);if(d<=0)return 12;if(s>=d){s-=d;c++;k++;}else return c+s/d;}return 12;}
+function firstNeg(a,from){for(var i=Math.max(0,from||0);i<a.length;i++)if(a[i]<-0.5)return i;return -1;}
+function smartPlan(m){var q=[],reach=[],s=m.opening,lot=Math.max(1,m.lot);
+ for(var i=0;i<m.n;i++){var fixed=m.conf[i]+m.unconf[i],can=daysTo(orderBy(m,i))>=0,x;
+  if(can){var need=fwd(m,i,m.cover)-(s+fixed-m.cons[i]);x=need>0?Math.ceil(need/lot-1e-9)*lot:0;}else x=m.req[i];
+  q.push(x);reach.push(can);s=s+fixed+x-m.cons[i];}
+ return {q:q,reach:reach,end:s};}
+function sum(a){var t=0;for(var i=0;i<a.length;i++)t+=a[i];return t;}
+function runway(m,o){var ci=Math.max(0,curIdx(m)),t=today0();if(ci>=m.n)return {days:0,full:false,date:t};
+ var p=project(m,o),days=-(t.getDate()-1),full=true;
+ for(var i=ci;i<m.n;i++){var d=mDate(m,i),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),avail=p.open[i]+p.del[i],c=m.cons[i];
+  if(c<=0||avail>=c){days+=dim;continue;}days+=Math.max(0,avail)/c*dim;full=false;break;}
+ days=Math.max(0,Math.round(days));return {days:days,full:full,date:new Date(t.getFullYear(),t.getMonth(),t.getDate()+days)};}
+function impact(m,i,k){var ci=Math.max(0,curIdx(m)),p=project(m,{skip:{i:i,k:k}}),ng=firstNeg(p.close,ci);
+ if(ng>=0)return {bad:true,at:ng,txt:'Without it, stock runs out in '+mLab(m,ng)+'.'};
+ var lo=Infinity,li=0;for(var j=Math.max(ci,i);j<m.n;j++)if(p.close[j]<lo){lo=p.close[j];li=j;}
+ return {bad:false,txt:'Without it there is still no stock-out. Lowest stock would be '+fmt(lo)+U(m)+' in '+mLab(m,li)+'.'};}
+
+/* ---------- recommendations ---------- */
+function suggestions(m){var out=[],ci=Math.max(0,curIdx(m)),sp=smartPlan(m),cu=project(m,{req:false}),full=project(m),i,lot=Math.max(1,m.lot);
+ for(i=0;i<m.n;i++){if(m.unconf[i]<=0)continue;var q=fmt(m.unconf[i])+U(m);
+  if(i<ci){out.push({sev:2,icon:'file',title:'Update '+mLab(m,i)+': '+q+' was never confirmed',why:'That month is over. Enter what really arrived in the Data tab so the plan stays correct.'});continue;}
+  var im=impact(m,i,'unconf');out.push({sev:im.bad?(im.at-ci<=1?3:2):1,icon:'phone',title:'Get a confirmed date for the '+q+' due in '+mLab(m,i),why:im.txt+' Ask Planning for the supplier’s confirmed ETD and escalate to the supplier if it stays open.',btn:{act:'conf',i:i,label:'ETD confirmed'}});}
+ var fr=m.n;for(i=0;i<m.n;i++)if(daysTo(orderBy(m,i))>=0){fr=i;break;}
+ var lo=0,ng=-1;for(i=ci;i<Math.min(fr,m.n);i++){if(cu.close[i]<lo)lo=cu.close[i];if(ng<0&&cu.close[i]<-0.5)ng=i;}
+ if(ng>=0){var need=Math.ceil(-lo/lot)*lot;out.push({sev:3,icon:'bolt',title:'Express supply needed: at least '+fmt(need)+U(m)+' before the end of '+mLab(m,Math.max(ng,fr-1)),why:'What is already ordered runs out in '+mLab(m,ng)+'. A normal order placed today lands about '+dLab(arriveIfToday(m))+', which is too late. Ask the supplier for stock on hand or a faster shipment, or use a second source.'});}
+ for(i=0;i<m.n;i++){if(m.req[i]<=0)continue;var d=daysTo(orderBy(m,i)),qq=fmt(m.req[i])+U(m),im2;
+  if(i<ci){out.push({sev:2,icon:'file',title:'Update '+mLab(m,i)+': '+qq+' was never ordered',why:'That month is over. Correct the plan in the Data tab.'});continue;}
+  if(d<0){im2=impact(m,i,'req');out.push({sev:im2.bad?3:2,icon:'alert',title:'Place the '+mLab(m,i)+' order now: '+qq+', '+(-d)+' days late',why:'It should have been ordered by '+dLab(orderBy(m,i))+'. '+im2.txt,btn:{act:'order',i:i,label:'Mark ordered'}});}
+  else if(d<=45){var extra=sp.q[i]!==m.req[i]?' Planning asked '+fmt(m.req[i])+'; '+fmt(sp.q[i])+' is enough for '+m.cover+' months of cover.':'';
+   out.push({sev:d<=14?2:1,icon:'clock',title:'Order '+qq+' for '+mLab(m,i)+' by '+dLab(orderBy(m,i)),why:(d===0?'Due today.':d+' days left.')+extra,btn:{act:'order',i:i,label:'Mark ordered'}});}}
+ var tp=0,ts=0,k=0,f1=-1,l1=-1;for(i=0;i<m.n;i++){if(!sp.reach[i])continue;tp+=m.req[i];ts+=sp.q[i];if(m.req[i]>0){k++;if(f1<0)f1=i;l1=i;}}
+ if(tp-ts>=lot)out.push({sev:0,icon:'spark',title:'You can buy about '+fmt(tp-ts)+U(m)+' less than planning asks',why:'The plan ends '+mLab(m,m.n-1)+' with '+cover(m,m.n-1,full.close[m.n-1]).toFixed(1)+' months of stock. Your target is '+m.cover+'. Review the quantities with Planning before you commit.'+(m.price>0?' Worth about '+fmt((tp-ts)*m.price)+' at your price.':'')});
+ else if(ts-tp>=lot)out.push({sev:2,icon:'alert',title:'The plan is about '+fmt(ts-tp)+U(m)+' short of your safety cover',why:'Planning’s quantities do not keep '+m.cover+' months of cover. See the Orders tab for the months.'});
+ if(k>=3)out.push({sev:0,icon:'file',title:'Cover '+mLab(m,f1)+' to '+mLab(m,l1)+' with one contract: '+fmt(tp)+U(m),why:k+' deliveries. Sign by '+dLab(orderBy(m,f1))+' so the first call-off still meets the '+m.lead+'-month lead time.'+(m.price>0?' Contract value about '+fmt(tp*m.price)+'.':'')});
+ out.sort(function(a,b){return b.sev-a.sev;});return out;}
+
+/* ---------- TODAY ---------- */
+var SEVN=['Smart buy','Plan ahead','This month','Urgent'];
+function renderToday(){var m=M(),tips=suggestions(m);lastTips=tips;
+ var top=tips.length?tips[0].sev:0,cls=top>=3?'crit':top===2?'warn':'good',urgent=tips.filter(function(t){return t.sev>=3;}).length;
+ $('verdict').className='verdict '+cls;$('verdictT').textContent=top>=3?'Action needed today':top===2?'Attention this month':'On track';
+ var rc=runway(m,{unconf:false,req:false}),ru=runway(m,{req:false}),rf=runway(m),horizon=Math.max(1,daysTo(mDate(m,m.n)));
+ $('heroT').textContent=top>=3?urgent+' urgent step'+(urgent===1?'':'s')+' to keep stock safe':top===2?'Stock is safe, but deadlines are close':'Stock is secured and orders are on time';
+ $('heroP').textContent=rc.full?'Confirmed deliveries cover the whole plan.':'With only confirmed deliveries, stock lasts until about '+dLab(rc.date)+'.';
+ $('ringN').textContent=rc.full?rc.days+'+':rc.days;
+ var ring=$('ringFg'),frac=Math.min(1,rc.days/Math.max(1,m.lead*30.4));ring.setAttribute('stroke',rc.days<30?'var(--crit)':rc.days<m.lead*30.4?'var(--warn)':'var(--good)');
+ requestAnimationFrame(function(){ring.setAttribute('stroke-dashoffset',String(314.16*(1-frac)));});
+ var rows=[['Only confirmed deliveries',rc,'var(--blue)'],['Plus ordered, not yet confirmed',ru,'var(--orange)'],['Full plan, everything on time',rf,'var(--mint)']];
+ $('run').innerHTML=rows.map(function(r){return '<div class="r"><div class="l"><span>'+r[0]+'</span><b>'+(r[1].full?'Whole plan, to '+mLab(m,m.n-1):r[1].days+' days, until '+dLab(r[1].date))+'</b></div><div class="bar"><i data-w="'+Math.min(100,Math.max(2,r[1].days/horizon*100)).toFixed(1)+'" style="background:'+r[2]+'"></i></div></div>';}).join('');
+ requestAnimationFrame(function(){Array.prototype.forEach.call($('run').querySelectorAll('i'),function(b){b.style.width=b.dataset.w+'%';});});
+ var GN=[['Smart buying','save money, no rush'],['Plan ahead','coming up'],['This month','do not let it slip'],['Do today','stock is at risk']],th='',no=0,sv;
+ var card=function(t){no++;return '<div class="tip s'+t.sev+'"><div class="b">'+ic(t.icon)+'</div><div><div class="t">'+no+'. '+esc(t.title)+'</div><div class="w">'+esc(t.why)+'</div>'+(t.btn?'<div class="a"><button type="button" data-act="'+t.btn.act+'" data-i="'+t.btn.i+'">'+ic('check')+t.btn.label+'</button></div>':'')+'</div></div>';};
+ for(sv=3;sv>=0;sv--){var g=tips.filter(function(t){return t.sev===sv;});if(!g.length)continue;var cards=g.map(card).join('');
+  if(sv>=2||top<2)th+='<div class="grp g'+sv+'"><i></i>'+GN[sv][0]+' ('+g.length+')<span>'+GN[sv][1]+'</span></div><div class="tips">'+cards+'</div>';
+  else th+='<details class="more"><summary><span class="grp g'+sv+'" style="margin:0"><i></i>'+GN[sv][0]+' ('+g.length+')<span>'+GN[sv][1]+'</span></span></summary><div class="in">'+cards+'</div></details>';}
+ $('tips').innerHTML=th||'<p class="sub" style="margin:0">Nothing to do. Every delivery is confirmed and every order is placed.</p>';
+ var b=$('bdg');b.style.display=urgent?'grid':'none';b.textContent=urgent;
+ var tc=sum(m.conf),tu=sum(m.unconf),tr=sum(m.req),tot=tc+tu+tr,full=project(m),pc=function(x){return tot?Math.round(x/tot*100)+'%':'0%';};
+ $('pipeSub').textContent=fmt(tot)+U(m)+' planned in, '+fmt(sum(m.cons))+U(m)+' planned out.';
+ $('pipe').innerHTML=[[tc,'--blue'],[tu,'--orange'],[tr,'--mint']].map(function(x){return x[0]>0?'<i style="flex:'+x[0]+';background:var('+x[1]+')"></i>':'';}).join('');
+ $('pipeLg').innerHTML='<span><i class="sw" style="background:var(--blue)"></i>Confirmed <b>'+fmt(tc)+'</b> '+pc(tc)+'</span><span><i class="sw" style="background:var(--orange)"></i>Not confirmed <b>'+fmt(tu)+'</b> '+pc(tu)+'</span><span><i class="sw" style="background:var(--mint)"></i>Not ordered <b>'+fmt(tr)+'</b> '+pc(tr)+'</span>';
+ var over=0,overQ=0,next=null,i;for(i=Math.max(0,curIdx(m));i<m.n;i++){if(m.req[i]<=0)continue;var d=daysTo(orderBy(m,i));if(d<0){over++;overQ+=m.req[i];}else if(next===null)next=i;}
+ var lowI=0,lowV=Infinity;for(i=Math.max(0,Math.min(curIdx(m),m.n-1));i<m.n;i++)if(full.close[i]<lowV){lowV=full.close[i];lowI=i;}
+ var nm=function(icn,k,v,x){return '<div class="num"><div class="k">'+ic(icn)+esc(k)+'</div><div class="v">'+esc(v)+'</div><div class="x">'+esc(x)+'</div></div>';};
+ $('nums').innerHTML=nm('clock','Next order deadline',next===null?'None':daysTo(orderBy(m,next))+' days',next===null?'Nothing open':fmt(m.req[next])+' for '+mLab(m,next))+nm('alert','Late orders',String(over),over?fmt(overQ)+U(m):'All on time')+nm('chart','Lowest stock in plan',fmt(lowV),'in '+mLab(m,lowI))+nm('box','Stock at end of plan',fmt(full.close[m.n-1]),mLab(m,m.n-1)+', '+cover(m,m.n-1,full.close[m.n-1]).toFixed(1)+' months');}
+
+/* ---------- PLAN ---------- */
+function renderStrip(){var m=M(),p=project(m),ci=curIdx(m),h='',i;if(selM===null||selM>=m.n)selM=Math.max(0,Math.min(ci,m.n-1));
+ for(i=0;i<m.n;i++){var c=p.close[i],st=c<0?'c':c<fwd(m,i,m.cover)?'w':'g';
+  h+='<button type="button" class="mo '+st+(i===selM?' sel':'')+(i===ci?' now':'')+'" data-m="'+i+'" aria-label="'+mLab(m,i)+'"><span class="ml">'+mLab(m,i)+'</span>'+ic(st==='c'?'x':st==='w'?'alert':'check')+'<span class="mc">'+cover(m,i,c).toFixed(1)+' mo</span></button>';}
+ $('strip').innerHTML=h;var i2=selM,c2=p.close[i2],s2=c2<0?['crit','Stock-out']:c2<fwd(m,i2,m.cover)?['warn','Under safety cover']:['good','Safe'],ob=orderBy(m,i2);
+ var r=function(a,b,cl){return '<span'+(cl?' class="'+cl+'"':'')+'>'+a+'</span><b'+(cl?' class="'+cl+'"':'')+'>'+b+'</b>';};
+ $('md').innerHTML='<div class="h">'+mLab(m,i2)+' <span class="chip '+s2[0]+'">'+s2[1]+'</span></div>'+r('Opening stock',fmt(p.open[i2]))+r('+ Confirmed deliveries',fmt(m.conf[i2]))+r('+ Not confirmed yet',fmt(m.unconf[i2]))+r('+ Not ordered yet',fmt(m.req[i2]))+r('− Consumption',fmt(m.cons[i2]))+r('Closing stock',fmt(c2)+esc(U(m)),'tot')+r('Cover after this month',cover(m,i2,c2).toFixed(1)+' months')+(m.req[i2]>0?r('Order by',dLab(ob)+(daysTo(ob)<0?' (late)':'')):'');}
+function compact(v){var a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(a%1e6===0?0:1)+'M';if(a>=1e3)return Math.round(v/1e3)+'k';return String(Math.round(v));}
+function niceStep(r){var p=Math.pow(10,Math.floor(Math.log10(r||1))),x=r/p;return (x<=1?1:x<=2?2:x<=5?5:10)*p;}
+var chartState=null;
+function renderChart(anim){var m=M(),n=m.n,full=project(m),co=project(m,{unconf:false,req:false}),on=stress.slip||stress.pct,st=on?project(m,{slip:stress.slip,pct:stress.pct}):null;
+ var safe=[],i;for(i=0;i<n;i++)safe.push(fwd(m,i,m.cover));
+ var W=920,H=340,L=56,R=14,T=14,B=30,bw=(W-L-R)/n;
+ var mx=Math.max.apply(null,full.close.concat(co.close,safe,st?st.close:[])),mn=Math.min.apply(null,full.close.concat(st?st.close:[],[0]));
+ for(i=0;i<n;i++)mx=Math.max(mx,m.conf[i]+m.unconf[i]+m.req[i]);if(mx<=0)mx=1;
+ if(Math.min.apply(null,co.close)<mn)mn=Math.min(mn,-0.3*mx);
+ var step=niceStep((mx-mn)/5),top=Math.ceil(mx/step)*step,bot=Math.floor(mn/step)*step;if(top===bot)top=bot+1;
+ var y=function(v){return T+(top-v)/(top-bot)*(H-T-B);},x=function(k){return L+bw*(k+.5);},s='<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cp"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'"/></clipPath></defs>';
+ if(bot<0)s+='<rect x="'+L+'" y="'+y(0)+'" width="'+(W-L-R)+'" height="'+(y(bot)-y(0))+'" fill="var(--crit)" opacity=".14"/><text x="'+(W-R-4)+'" y="'+(y(bot)-6)+'" text-anchor="end" font-size="11" fill="var(--crit)">stock-out zone</text>';
+ for(var v=bot;v<=top+1e-6;v+=step){var z=Math.abs(v)<1e-6;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="rgba(255,255,255,'+(z?'.5':'.12')+')"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+compact(v)+'</text>';}
+ var ci=curIdx(m);if(ci>=0&&ci<n)s+='<rect x="'+(L+bw*ci)+'" y="'+T+'" width="'+bw+'" height="'+(H-T-B)+'" fill="var(--mint)" opacity=".10" rx="8"/>';
+ s+='<rect id="hl" x="0" y="'+T+'" width="'+bw+'" height="'+(H-T-B)+'" fill="#fff" opacity="0" rx="8"/>';
+ var w=Math.min(26,bw*.46);
+ for(i=0;i<n;i++){var base=0;[[m.conf[i],'--blue'],[m.unconf[i],'--orange'],[m.req[i],'--mint']].forEach(function(seg){if(seg[0]<=0)return;var y1=y(base+seg[0]),y0=y(base);s+='<rect x="'+(x(i)-w/2)+'" y="'+y1+'" width="'+w+'" height="'+Math.max(1,y0-y1-2)+'" rx="4" fill="var('+seg[1]+')" opacity=".92"/>';base+=seg[0];});
+  s+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="'+(i===ci?'var(--ink)':'var(--muted)')+'"'+(i===ci?' font-weight="700"':'')+'>'+mLab(m,i)+'</text>';}
+ var path=function(a){return a.map(function(v,k){return (k?'L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1);}).join(' ');};
+ s+='<g clip-path="url(#cp)"><path d="'+path(full.close)+' L'+x(n-1)+' '+y(Math.max(0,bot))+' L'+x(0)+' '+y(Math.max(0,bot))+' Z" fill="url(#ar)"/>';
+ s+='<path d="'+path(safe)+'" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 4"/><path d="'+path(co.close)+'" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 5"/>';
+ if(st)s+='<path d="'+path(st.close)+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-dasharray="7 4"/>';
+ s+='<path'+(anim?' class="draw"':'')+' d="'+path(full.close)+'" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></g>';
+ for(i=0;i<n;i++)s+='<circle cx="'+x(i)+'" cy="'+y(full.close[i])+'" r="'+(i===n-1?4.5:3)+'" fill="'+(full.close[i]<0?'var(--crit)':'#fff')+'" stroke="#10224f" stroke-width="2"/>';
+ $('chart').innerHTML=s;$('lgStress').style.display=st?'':'none';chartState={m:m,full:full,co:co,st:st,L:L,bw:bw,W:W,n:n};
+ var out=$('stressOut');
+ if(!st)out.textContent='Move a slider to see what happens.';
+ else{var ng=firstNeg(st.close,Math.max(0,ci)),lo=Math.min.apply(null,st.close.slice(Math.max(0,Math.min(ci,n-1))));
+  out.innerHTML=ng<0?'<span class="chip good">Plan holds</span> No stock-out. Lowest stock '+fmt(lo)+esc(U(m))+'.':'<span class="chip crit">Stock-out</span> Stock runs out in <b>'+mLab(m,ng)+'</b>, short by '+fmt(-st.close[ng])+esc(U(m))+'.';}}
+function tipAt(ev){var c=chartState;if(!c)return;var svg=$('chart'),r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*c.W,i=Math.floor((px-c.L)/c.bw);
+ if(i<0||i>=c.n){hideTip();return;}var m=c.m,hl=document.getElementById('hl');if(hl){hl.setAttribute('x',c.L+c.bw*i);hl.setAttribute('opacity','.08');}
+ var t=$('tipBox'),row=function(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>';};
+ t.innerHTML='<div class="h">'+mLab(m,i)+'</div><table>'+row('Opening',fmt(c.full.open[i]))+row('+ Confirmed',fmt(m.conf[i]))+row('+ Not confirmed',fmt(m.unconf[i]))+row('+ Not ordered',fmt(m.req[i]))+row('− Consumption',fmt(m.cons[i]))+row('Closing, full plan',fmt(c.full.close[i]))+row('Closing, confirmed only',fmt(c.co.close[i]))+(c.st?row('Closing, what-if',fmt(c.st.close[i])):'')+'</table>';
+ t.style.display='block';var pr=t.parentNode.getBoundingClientRect(),lx=ev.clientX-pr.left+14;if(lx+t.offsetWidth>pr.width)lx=ev.clientX-pr.left-t.offsetWidth-14;t.style.left=Math.max(0,lx)+'px';t.style.top='10px';}
+function hideTip(){$('tipBox').style.display='none';var hl=document.getElementById('hl');if(hl)hl.setAttribute('opacity','0');}
+
+/* ---------- ORDERS ---------- */
+function renderOrders(){var m=M(),ci=curIdx(m),ch='',or='',i,og=[[],[],[]],oq=[0,0,0];
+ for(i=0;i<m.n;i++){if(m.unconf[i]<=0)continue;var im=impact(m,i,'unconf'),past=i<ci,cls=(past||im.bad)?'crit':'warn';
+  ch+='<div class="row '+cls+'"><div class="b">'+ic('phone')+'</div><div><div class="t">'+fmt(m.unconf[i])+esc(U(m))+' due '+mLab(m,i)+'</div><div class="m">'+(past?'Month is over. Update the numbers. ':'')+esc(im.txt)+'</div></div><button type="button" data-act="conf" data-i="'+i+'">'+ic('check')+'Confirmed</button></div>';}
+ for(i=0;i<m.n;i++){if(m.req[i]<=0)continue;var ob=orderBy(m,i),d=daysTo(ob),cl=d<0?'crit':d<=30?'warn':'good';
+  var gi=d<0?0:d<=30?1:2;oq[gi]+=m.req[i];og[gi].push('<div class="row '+cl+'"><div class="b">'+ic(d<0?'alert':d<=30?'clock':'cal')+'</div><div><div class="t">'+fmt(m.req[i])+esc(U(m))+' for '+mLab(m,i)+' <span class="chip '+cl+'">'+(d<0?(-d)+' days late':d===0?'Order today':d+' days left')+'</span></div><div class="m">Order by '+dLab(ob)+(d<0?'. Ordered today it lands about '+dLab(arriveIfToday(m))+'.':'.')+'</div></div><button type="button" data-act="order" data-i="'+i+'">'+ic('check')+'Ordered</button></div>');}
+ var GL=[['Late','g3'],['Due in the next 30 days','g2'],['Later','g0']];
+ for(i=0;i<3;i++){if(!og[i].length)continue;var hd=GL[i][0]+' ('+og[i].length+')<span>'+fmt(oq[i])+esc(U(m))+'</span>';
+  if(i<2)or+='<div class="grp '+GL[i][1]+'"><i></i>'+hd+'</div><div class="list">'+og[i].join('')+'</div>';
+  else or+='<details class="more"'+(og[0].length+og[1].length?'':' open')+'><summary><span class="grp '+GL[i][1]+'" style="margin:0"><i></i>'+hd+'</span></summary><div class="in">'+og[i].join('')+'</div></details>';}
+ $('actChase').innerHTML=ch||'<p class="sub" style="margin:0">Nothing is waiting for confirmation.</p>';
+ $('actOrder').innerHTML=or||'<p class="sub" style="margin:0">No open orders to place.</p>';
+ var sp=smartPlan(m),full=project(m),rows='',tp=0,ts=0;
+ for(i=0;i<m.n;i++){if(m.req[i]<=0&&sp.q[i]<=0)continue;tp+=m.req[i];ts+=sp.q[i];var df=sp.q[i]-m.req[i];
+  rows+='<tr><td>'+mLab(m,i)+(sp.reach[i]?'':' <span class="chip crit">late</span>')+'</td><td>'+fmt(m.req[i])+'</td><td>'+fmt(sp.q[i])+'</td><td class="'+(df<0?'pos':df>0?'negt':'')+'">'+(df>0?'+':'')+(df===0?'0':fmt(df))+'</td></tr>';}
+ var diff=tp-ts;
+ $('smartNote').innerHTML=rows?('Planning asks for <b>'+fmt(tp)+'</b>'+esc(U(m))+'. Keeping '+m.cover+' months of cover needs <b>'+fmt(ts)+'</b>'+esc(U(m))+', '+(diff>0?'<span class="pos">'+fmt(diff)+' less</span>':diff<0?'<span class="negt">'+fmt(-diff)+' more</span>':'the same')+'.'+(m.price>0&&diff?' About '+fmt(Math.abs(diff)*m.price)+' at your price.':'')+' End stock would be '+fmt(sp.end)+' instead of '+fmt(full.close[m.n-1])+'.'):'No requirements in the plan yet.';
+ $('smartTbl').innerHTML=rows?'<thead><tr><th>Delivery</th><th>Asked</th><th>Needed</th><th>Diff</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>Total</td><td>'+fmt(tp)+'</td><td>'+fmt(ts)+'</td><td>'+(ts-tp>0?'+':'')+fmt(ts-tp)+'</td></tr></tfoot>':'';
+ var q={},order=[];for(i=0;i<m.n;i++){if(m.req[i]<=0&&sp.q[i]<=0)continue;var dt=mDate(m,i),k='Q'+(Math.floor(dt.getMonth()/3)+1)+'-'+String(dt.getFullYear()).slice(2);if(!q[k]){q[k]={p:0,s:0,ob:orderBy(m,i),n:0};order.push(k);}q[k].p+=m.req[i];q[k].s+=sp.q[i];q[k].n++;}
+ var cr='';order.forEach(function(k){var x=q[k],d=daysTo(x.ob);cr+='<tr><td>'+k+'</td><td>'+fmt(x.p)+'</td><td>'+fmt(x.s)+'</td><td>'+x.ob.getDate()+' '+MN[x.ob.getMonth()]+' '+String(x.ob.getFullYear()).slice(2)+'<br><span class="chip '+(d<0?'crit':d<=30?'warn':'good')+'">'+(d<0?(-d)+' days late':d+' days left')+'</span></td></tr>';});
+ $('conTbl').innerHTML=cr?'<thead><tr><th>Quarter</th><th>Asked</th><th>Needed</th><th>Sign by</th></tr></thead><tbody>'+cr+'</tbody><tfoot><tr><td>Total</td><td>'+fmt(tp)+'</td><td>'+fmt(ts)+'</td><td>'+(m.price>0?'Value '+fmt(tp*m.price):'')+'</td></tr></tfoot>':'<tbody><tr><td>No open volume to contract.</td></tr></tbody>';}
+
+/* ---------- DATA ---------- */
+function fillRules(){var m=M();$('rName').value=m.name;$('rUnit').value=m.unit;$('rLead').value=m.lead;$('rCover').value=m.cover;$('rLot').value=m.lot;$('rPrice').value=m.price||'';$('hzStart').value=m.start;$('hzN').value=m.n;}
+function buildGrid(){var m=M(),ci=curIdx(m),h='<thead><tr><th>'+esc(m.unit||'Qty')+'</th>',i;
+ for(i=0;i<m.n;i++)h+='<th'+(i===ci?' class="now"':'')+'>'+mLab(m,i)+'</th>';h+='<th>Total</th></tr></thead><tbody>';
+ h+='<tr><td>Opening stock</td>';for(i=0;i<m.n;i++)h+=i===0?'<td><input id="g-open" inputmode="numeric" aria-label="Opening stock, first month" value="'+fmt(m.opening)+'"></td>':'<td id="o-'+i+'"></td>';h+='<td></td></tr>';
+ ROWS.forEach(function(r,ri){h+='<tr><td>'+(r[2]?'<span class="dot" style="background:'+r[2]+'"></span>':'')+r[1]+'</td>';
+  for(i=0;i<m.n;i++)h+='<td><input id="g-'+r[0]+'-'+i+'" data-r="'+ri+'" data-i="'+i+'" inputmode="numeric" aria-label="'+r[1]+' '+mLab(m,i)+'" value="'+(m[r[0]][i]?fmt(m[r[0]][i]):'')+'" placeholder="-"></td>';
+  h+='<td id="t-'+r[0]+'"></td></tr>';});
+ [['c','Closing stock'],['v','Cover (months)']].forEach(function(r){h+='<tr><td>'+r[1]+'</td>';for(i=0;i<m.n;i++)h+='<td id="'+r[0]+'-'+i+'"></td>';h+='<td></td></tr>';});
+ $('grid').innerHTML=h+'</tbody>';renderGridCalc();}
+function renderGridCalc(){var m=M(),p=project(m),i;
+ for(i=0;i<m.n;i++){if(i>0){var o=$('o-'+i);if(o)o.textContent=fmt(p.open[i]);}
+  var c=$('c-'+i);if(!c)return;c.textContent=fmt(p.close[i]);c.className=p.close[i]<0?'neg':p.close[i]<fwd(m,i,m.cover)?'low':'';$('v-'+i).textContent=cover(m,i,p.close[i]).toFixed(1);}
+ ROWS.forEach(function(r){var t=$('t-'+r[0]);if(t)t.textContent=fmt(sum(m[r[0]]));});}
+function renderHead(){var m=M();$('hName').textContent=m.name;
+ $('matSel').innerHTML=S.mats.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===S.cur?' selected':'')+'>'+esc(x.name)+'</option>';}).join('');
+ $('matSel').style.display=S.mats.length>1?'':'none';$('btnDel').style.display=S.mats.length>1?'':'none';}
+function derived(anim){renderHead();renderToday();renderStrip();renderChart(anim);renderOrders();renderGridCalc();}
+function all(){fillRules();buildGrid();derived(true);}
+
+/* ---------- picture reading ---------- */
+var PROMPT='You are reading a picture of a monthly supply planning sheet for one material. Copy every monthly number exactly as printed. Reply with ONLY one JSON object, no other text, in this shape: {"material":"","unit":"","months":["YYYY-MM"],"opening_stock":[],"planned_delivery":[],"planned_consumption":[],"still_not_confirmed":[],"confirmed_etd":[],"requirements":[],"total_delivery":null,"total_consumption":null}. Rules: every array has exactly one number per month column, in the same order as "months" (do not include the Total column). Month headers like Nov-26 mean "2026-11". Blank cells and "-" are 0. Numbers are plain integers without thousand separators. "opening_stock" is the row called Opening SOH or opening stock. If a row is not on the sheet, give an array of zeros. "material" is the product or group label printed beside the rows (it may be written vertically, one word per line), or "". "unit" is the unit if printed, else "". total_delivery and total_consumption are the printed Total cells of those rows, or null. Do not calculate, fix or guess any number.';
+function aiMsg(t,cls){var e=$('aiMsg');e.textContent=t;e.style.color=cls==='bad'?'var(--warn)':cls==='ok'?'var(--good)':'var(--muted)';}
+function shrink(file){return new Promise(function(res){var img=new Image(),u=URL.createObjectURL(file);
+ img.onload=function(){var mx=2600,w=img.naturalWidth,h=img.naturalHeight;if(w<=mx&&h<=mx&&file.size<3500000){res(file);return;}
+  var k=Math.min(1,mx/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  c.toBlob(function(b){res(b||file);},'image/jpeg',.92);};
+ img.onerror=function(){res(file);};img.src=u;});}
+function parseJson(t){t=String(t||'');var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)throw new Error('no json');return JSON.parse(t.slice(a,b+1));}
+var pending=null;
+function readPic(file){if(!file||!/^image\//.test(file.type)){aiMsg('That file is not a picture. Choose a PNG or JPG.','bad');return;}
+ $('review').innerHTML='';pending=null;var sc=$('scan');try{$('scanImg').src=URL.createObjectURL(file);sc.style.display='block';}catch(e){}
+ if(!sampler){aiMsg(aiState==='wait'?'The picture reader is still starting. Try again in a few seconds.':'Picture reading is not available in this view. Open the planner in Claude and allow it to ask Claude, or type the numbers in the table below.','bad');return;}
+ sc.classList.add('busy');aiMsg('Reading the sheet… this takes a few seconds.');
+ shrink(file).then(function(blob){return sampler(PROMPT,{images:[blob],cache:false});}).then(function(r){sc.classList.remove('busy');
+  var j;try{j=parseJson(r&&r.text);}catch(e){aiMsg('The sheet could not be read clearly. Try a sharper, straight picture of the table.','bad');return;}
+  review(j);},function(e){sc.classList.remove('busy');var c=e&&e.code;aiMsg(c==='not_granted'?'Picture reading was not allowed. Type the numbers in the table below instead.':c==='rate_limited'?'Too many requests right now. Wait a minute and try again.':'The picture could not be read. Check the connection and try again.','bad');});}
+function arr(j,k,n){var a=Array.isArray(j[k])?j[k]:[],o=[];for(var i=0;i<n;i++)o.push(Math.max(0,num(a[i])));return o;}
+function review(j){var months=(Array.isArray(j.months)?j.months:[]).filter(function(x){return /^\d{4}-\d{2}$/.test(x);});
+ if(months.length<3){aiMsg('No monthly columns were found in this picture. Make sure the month headers are visible.','bad');return;}
+ var n=Math.min(24,months.length),open=arr(j,'opening_stock',n),pd=arr(j,'planned_delivery',n),cons=arr(j,'planned_consumption',n),un=arr(j,'still_not_confirmed',n),cf=arr(j,'confirmed_etd',n),rq=arr(j,'requirements',n),i,notes=[],seq=true;
+ for(i=1;i<n;i++){var a=months[i-1].split('-'),b=months[i].split('-');if((+b[0]-+a[0])*12+(+b[1]-+a[1])!==1)seq=false;}
+ var filled=0;for(i=0;i<n;i++){if(cf[i]+un[i]+rq[i]===0&&pd[i]>0){rq[i]=pd[i];filled++;}}
+ var rollBad=[],splitBad=[];for(i=0;i<n;i++){if(i<n-1&&sum(open)>0&&Math.abs(open[i]+pd[i]-cons[i]-open[i+1])>2)rollBad.push(i);if(sum(pd)>0&&Math.abs(cf[i]+un[i]+rq[i]-pd[i])>2)splitBad.push(i);}
+ var tmp={start:months[0]},lab=function(i){return mLab(tmp,i);},chk=[];
+ var add=function(ok,t){chk.push('<div class="'+(ok?'ok':'no')+'">'+ic(ok?'check':'alert')+'<span>'+esc(t)+'</span></div>');};
+ add(true,n+' months found, '+lab(0)+' to '+lab(n-1)+'.');
+ if(!seq)add(false,'The months are not in a clean sequence. Check the first month after loading.');
+ if(sum(open)>0)add(!rollBad.length,rollBad.length?'Stock does not add up after '+rollBad.map(lab).join(', ')+'. Check those numbers.':'Opening stock + deliveries − consumption matches the next month for every month.');
+ else add(false,'No opening stock row was found. Enter the opening stock after loading.');
+ if(sum(pd)>0)add(!splitBad.length,splitBad.length?'Confirmed + not confirmed + requirements does not equal planned delivery in '+splitBad.map(lab).join(', ')+'.':'Confirmed + not confirmed + requirements equals planned delivery every month.');
+ var td=num(j.total_delivery),tcn=num(j.total_consumption);
+ if(td>0)add(Math.abs(td-sum(pd))<=2,Math.abs(td-sum(pd))<=2?'Delivery total matches the sheet: '+fmt(td)+'.':'Delivery total on the sheet is '+fmt(td)+' but the months add to '+fmt(sum(pd))+'.');
+ if(tcn>0)add(Math.abs(tcn-sum(cons))<=n,Math.abs(tcn-sum(cons))<=n?'Consumption total matches the sheet: '+fmt(tcn)+'.':'Consumption total on the sheet is '+fmt(tcn)+' but the months add to '+fmt(sum(cons))+'.');
+ if(filled)add(false,filled+' planned deliveries had no status on the sheet. They were loaded as not ordered yet.');
+ var name=String(j.material||'').replace(/\s+/g,' ').trim().slice(0,60)||'New material',cur=M();
+ pending={name:name,unit:String(j.unit||'').trim().slice(0,12)||cur.unit,start:months[0],n:n,opening:open[0],conf:cf,unconf:un,req:rq,cons:cons};
+ var rowsH=[['Opening stock',open],['Confirmed ETD',cf],['Still not confirmed',un],['Requirements',rq],['Consumption',cons]].map(function(r){return '<tr><td>'+r[0]+'</td>'+r[1].map(function(v){return '<td>'+(v?fmt(v):'-')+'</td>';}).join('')+'</tr>';}).join('');
+ var hd='<tr><th>'+esc(name)+'</th>';for(i=0;i<n;i++)hd+='<th>'+lab(i)+'</th>';
+ var allOk=chk.join('').indexOf('class="no"')<0;aiMsg(allOk?'Read complete. Every check passed.':'Read complete. Please look at the amber checks before you use it.',allOk?'ok':'bad');
+ $('review').innerHTML='<div class="checks">'+chk.join('')+'</div><div class="gridScroll"><table class="grid"><thead>'+hd+'</tr></thead><tbody>'+rowsH+'</tbody></table></div><div class="mat" style="margin-top:12px"><button type="button" class="pri" id="useNew">'+ic('check')+'Use as a new material</button><button type="button" id="useRep">Replace “'+esc(cur.name)+'”</button><button type="button" id="useNo">Discard</button></div>';}
+function applyPending(replace){if(!pending)return;var cur=M(),p=pending,m;
+ if(replace){m=clean({id:cur.id,name:cur.name,unit:p.unit,start:p.start,n:p.n,opening:p.opening,conf:p.conf,unconf:p.unconf,req:p.req,cons:p.cons,lead:cur.lead,cover:cur.cover,lot:cur.lot,price:cur.price});S.mats[S.mats.indexOf(cur)]=m;}
+ else{m=clean({id:'m'+Date.now().toString(36),name:p.name,unit:p.unit,start:p.start,n:p.n,opening:p.opening,conf:p.conf,unconf:p.unconf,req:p.req,cons:p.cons,lead:cur.lead,cover:cur.cover,lot:cur.lot,price:0});S.mats.push(m);S.cur=m.id;}
+ pending=null;selM=null;$('review').innerHTML='';$('scan').style.display='none';aiMsg('Plan loaded. Open Today to see what to do.','ok');all();changed();go('today');}
+
+/* ---------- saving ---------- */
+function setSave(t){$('saveState').textContent=t;}
+function changed(){try{localStorage.setItem('orderPlanner.v1',JSON.stringify(S));}catch(e){}
+ if(!dbOk){setSave('Saved on this device');return;}setSave('Saving…');clearTimeout(saveT);saveT=setTimeout(pushSave,700);}
+function pushSave(){if(!dbOk)return;if(saving){pendingSave=true;return;}saving=true;var m=JSON.parse(JSON.stringify(M()));m.updated=Date.now();
+ db.doc('materials/'+m.id).set(m).then(function(){setSave('Saved');},function(){setSave('Could not save online. Kept on this device.');}).then(function(){saving=false;if(pendingSave){pendingSave=false;pushSave();}});}
+function loadLocal(){try{var r=JSON.parse(localStorage.getItem('orderPlanner.v1')||'null');if(r&&Array.isArray(r.mats)&&r.mats.length){S.mats=r.mats.map(clean);S.cur=r.cur;M();}}catch(e){}}
+function initCaps(){if(!(window.claude&&typeof window.claude.use==='function')){aiState='off';return;}
+ window.claude.use('db').then(function(d){if(!d)return;db=d;var done=false,timer=setTimeout(function(){done=true;},10000);
+  d.collection('materials').get().then(function(snap){if(done)return;done=true;clearTimeout(timer);var ms=[];((snap&&snap.docs)||[]).forEach(function(x){try{var v=x.data();if(v)ms.push(clean(v));}catch(e){}});
+   if(ms.length){var keep=S.cur;S.mats=ms;S.cur=keep;M();all();}dbOk=true;setSave(ms.length?'Saved':'');},function(){done=true;clearTimeout(timer);});},function(){});
+ window.claude.use('sample').then(function(s){if(!s){aiState='off';return;}sampler=s;aiState='on';},function(){aiState='off';});}
+
+/* ---------- events ---------- */
+function bind(id,ev,fn){$(id).addEventListener(ev,fn);}
+function go(v){Array.prototype.forEach.call(document.querySelectorAll('.view'),function(e){e.classList.toggle('on',e.id==='v-'+v);});
+ Array.prototype.forEach.call(document.querySelectorAll('.nav button'),function(b){b.classList.toggle('on',b.dataset.v===v);});
+ window.scrollTo(0,0);if(v==='plan')renderChart(true);if(v==='today')renderToday();}
+document.querySelector('.nav').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b)go(b.dataset.v);});
+bind('matSel','change',function(e){S.cur=e.target.value;selM=null;all();});
+bind('btnAdd','click',function(){var nm=$('newName').value.trim();if(!nm){$('newName').focus();return;}var c=M(),z=function(){var a=[];for(var i=0;i<c.n;i++)a.push(0);return a;};
+ var m=clean({id:'m'+Date.now().toString(36),name:nm,unit:c.unit,start:c.start,n:c.n,opening:0,conf:z(),unconf:z(),req:z(),cons:z(),lead:c.lead,cover:c.cover,lot:c.lot,price:0});
+ S.mats.push(m);S.cur=m.id;$('newName').value='';selM=null;all();changed();});
+var delArm=false;
+bind('btnDel','click',function(){var b=$('btnDel');if(!delArm){delArm=true;b.textContent='Tap again to delete';setTimeout(function(){delArm=false;b.textContent='Delete this material';},4000);return;}
+ delArm=false;b.textContent='Delete this material';if(S.mats.length<2)return;var id=S.cur;S.mats=S.mats.filter(function(x){return x.id!==id;});S.cur=S.mats[0].id;
+ if(dbOk){try{db.doc('materials/'+id).delete();}catch(e){}}selM=null;all();try{localStorage.setItem('orderPlanner.v1',JSON.stringify(S));}catch(e){}});
+[['rName','name',0],['rUnit','unit',0],['rLead','lead',1],['rCover','cover',1],['rLot','lot',1],['rPrice','price',1]].forEach(function(r){
+ bind(r[0],'input',function(e){var m=M(),v=e.target.value;if(r[2]){if(v==='')return;v=num(v);if(r[1]==='lead')v=Math.min(18,Math.max(0,Math.round(v)));if(r[1]==='lot')v=Math.max(1,v);if(r[1]==='cover')v=Math.min(6,Math.max(0,v));if(r[1]==='price')v=Math.max(0,v);}
+  else if(r[1]==='name'&&!v.trim())return;m[r[1]]=v;if(r[1]==='unit')buildGrid();derived();changed();});});
+bind('rPrice','change',function(e){if(e.target.value===''){M().price=0;derived();changed();}});
+bind('hzStart','change',function(e){if(/^\d{4}-\d{2}$/.test(e.target.value)){M().start=e.target.value;selM=null;buildGrid();derived();changed();}});
+bind('hzN','change',function(e){var m=M(),n=Math.min(24,Math.max(3,Math.round(num(e.target.value))||m.n));e.target.value=n;['conf','unconf','req','cons'].forEach(function(k){while(m[k].length<n)m[k].push(0);m[k].length=n;});m.n=n;selM=null;buildGrid();derived();changed();});
+var grid=$('grid');
+grid.addEventListener('input',function(e){var t=e.target,m=M();if(t.id==='g-open')m.opening=num(t.value);else if(t.dataset.r!=null)m[ROWS[+t.dataset.r][0]][+t.dataset.i]=Math.max(0,num(t.value));else return;derived();changed();});
+grid.addEventListener('focusin',function(e){if(e.target.tagName==='INPUT')e.target.select();});
+grid.addEventListener('focusout',function(e){var t=e.target;if(t.tagName!=='INPUT')return;var v=num(t.value);t.value=(v||t.id==='g-open')?fmt(v):'';});
+grid.addEventListener('paste',function(e){var t=e.target;if(t.tagName!=='INPUT'||t.dataset.r==null)return;var txt=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(txt.trim()))return;
+ e.preventDefault();var m=M(),r0=+t.dataset.r,i0=+t.dataset.i;txt.replace(/\r/g,'').split('\n').filter(function(l){return l.trim()!=='';}).forEach(function(line,dr){var r=r0+dr;if(r>=ROWS.length)return;
+  line.split('\t').forEach(function(cell,dc){var i=i0+dc;if(i>=m.n)return;m[ROWS[r][0]][i]=Math.max(0,num(cell));});});buildGrid();derived();changed();});
+document.addEventListener('click',function(e){var c=e.target.closest?e.target:null;if(!c)return;
+ var b=c.closest('button[data-act]');if(b){var m=M(),i=+b.dataset.i;if(b.dataset.act==='order'){m.unconf[i]+=m.req[i];m.req[i]=0;}else{m.conf[i]+=m.unconf[i];m.unconf[i]=0;}buildGrid();derived();changed();return;}
+ var mo=c.closest('button[data-m]');if(mo){selM=+mo.dataset.m;renderStrip();return;}
+ if(c.closest('#useNew'))applyPending(false);else if(c.closest('#useRep'))applyPending(true);else if(c.closest('#useNo')){pending=null;$('review').innerHTML='';$('scan').style.display='none';aiMsg('');}});
+bind('slip','input',function(e){stress.slip=+e.target.value;$('slipV').textContent=stress.slip;renderChart();});
+bind('pct','input',function(e){stress.pct=+e.target.value;$('pctV').textContent=(stress.pct>0?'+':'')+stress.pct+'%';renderChart();});
+var svg=$('chart');svg.addEventListener('pointermove',tipAt);svg.addEventListener('pointerdown',tipAt);svg.addEventListener('pointerleave',hideTip);
+bind('pic','change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)readPic(f);});
+var drop=$('drop');['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('over');});});
+['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('over');});});
+drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)readPic(f);});
+bind('btnCopy','click',function(){var m=M(),L=[m.name+' — order plan, '+dLab(today0()),'Lead time '+m.lead+' months, safety cover '+m.cover+' months',''];
+ lastTips.forEach(function(t,i){L.push((i+1)+'. ['+SEVN[t.sev]+'] '+t.title);L.push('   '+t.why);});
+ var done=function(ok){$('copyT').textContent=ok?'Copied':'Copy not allowed here';setTimeout(function(){$('copyT').textContent='Copy summary';},2000);};
+ try{navigator.clipboard.writeText(L.join('\n')).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}});
+
+loadLocal();all();initCaps();
+})();
+</script>
+</body>
+</html>
