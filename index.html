@@ -203,8 +203,9 @@ button:disabled{opacity:.35;cursor:default}
 .mo.sel{background:rgba(255,255,255,.2);border-color:var(--mint)}.mo.now .ml::after{content:" •";color:var(--mint)}
 .md{display:grid;grid-template-columns:1fr auto;gap:5px 14px;font-size:14px;border-radius:18px;padding:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
 .md .h{grid-column:1/-1;font:600 16px var(--fd);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.md b{text-align:right}.md .tot{border-top:1px solid var(--edge);padding-top:5px;font-weight:700}
-.chartScroll{overflow-x:auto}.chartIn{min-width:640px;position:relative}
+.chartScroll{overflow-x:auto}.chartIn{min-width:680px;position:relative}
 #chart{display:block;width:100%;height:auto}
+#chart .b{transform-box:fill-box;transform-origin:50% 100%;animation:grow .6s cubic-bezier(.2,.8,.2,1) both}
 #chart .draw{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 1.4s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 #tipBox{position:absolute;pointer-events:none;background:rgba(10,20,50,.92);border:1px solid var(--edge);border-radius:14px;padding:9px 11px;font-size:12.5px;display:none;min-width:200px;z-index:2}
@@ -216,18 +217,16 @@ button:disabled{opacity:.35;cursor:default}
 .chip.crit{background:rgba(255,107,107,.18);color:var(--crit)}.chip.warn{background:rgba(255,200,87,.18);color:var(--warn)}.chip.good{background:rgba(61,220,132,.18);color:var(--good)}
 </style>
   <div class="glass">
-    <h2><svg class="ic"><use href="#i-chart"/></svg>Stock over the year</h2>
-    <p class="sub">Bars are deliveries. Lines are stock at month end.</p>
-    <div class="lg" style="margin-bottom:8px">
-      <span><i class="sw" style="background:var(--blue)"></i>Confirmed</span><span><i class="sw" style="background:var(--orange)"></i>Not confirmed</span><span><i class="sw" style="background:var(--mint)"></i>Not ordered</span>
-      <span><i class="swl"></i>Stock, full plan</span><span><i class="swl" style="border-top:2.5px dashed var(--muted)"></i>Confirmed only</span><span><i class="swl" style="border-top:2px dotted var(--muted)"></i>Safety level</span>
-      <span id="lgStress" style="display:none"><i class="swl" style="border-top:2.5px dashed var(--violet)"></i>What-if</span>
-    </div>
+    <h2><svg class="ic"><use href="#i-chart"/></svg>Stock month by month</h2>
+    <p class="sub">Top row: how much stock is left at the end of each month. Bottom row: what arrives that month.</p>
+    <div class="seg" id="segChart" style="margin-bottom:10px"><button type="button" data-s="plan"><b>Everything arrives</b><small>the full plan</small></button><button type="button" data-s="conf"><b>Only confirmed arrives</b><small>worst case</small></button><button type="button" data-s="what"><b>What-if</b><small>from the sliders</small></button></div>
+    <p id="chartSay" style="margin:0 0 10px;font-size:15px"></p>
+    <div class="lg" style="margin-bottom:8px"><span><i class="sw" style="background:var(--good)"></i>Safe</span><span><i class="sw" style="background:var(--warn)"></i>Below safety cover</span><span><i class="sw" style="background:var(--crit)"></i>Out of stock</span><span style="margin-left:8px"><i class="sw" style="background:var(--blue)"></i>Confirmed</span><span><i class="sw" style="background:var(--orange)"></i>Not confirmed</span><span><i class="sw" style="background:var(--mint)"></i>Not ordered</span></div>
     <div class="chartScroll"><div class="chartIn"><svg id="chart" viewBox="0 0 920 340" role="img" aria-label="Projected stock and deliveries by month"></svg><div id="tipBox"></div></div></div>
   </div>
   <div class="glass adv">
     <h2><svg class="ic"><use href="#i-bolt"/></svg>What if things go wrong?</h2>
-    <p class="sub">Test the plan before it happens.</p>
+    <p class="sub">Move a slider and the bars in the chart above change.</p>
     <div class="stress">
       <label>Open deliveries arrive late by <span><b id="slipV">0</b> month(s)</span><input id="slip" type="range" min="0" max="3" step="1" value="0"></label>
       <label>Consumption runs <span><b id="pctV">0%</b> against forecast</span><input id="pct" type="range" min="-20" max="30" step="5" value="0"></label>
@@ -708,31 +707,30 @@ function renderStrip(){var m=M(),p=project(m),ci=curIdx(m),h='',i;if(selM===null
  $('md').innerHTML='<div class="h">'+mLab(m,i2)+' <span class="chip '+s2[0]+'">'+s2[1]+'</span></div>'+r('Opening stock',fmt(p.open[i2]))+r('+ Confirmed deliveries',fmt(m.conf[i2]))+r('+ Not confirmed yet',fmt(m.unconf[i2]))+r('+ Not ordered yet',fmt(m.req[i2]))+r('− Consumption',fmt(m.cons[i2]))+r('Closing stock',fmt(c2)+esc(U(m)),'tot')+r('Cover after this month',cover(m,i2,c2).toFixed(1)+' months')+(m.req[i2]>0?r('Order by',dLab(ob)+(daysTo(ob)<0?' (late)':'')):'');}
 function compact(v){var a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(a%1e6===0?0:1)+'M';if(a>=1e3)return Math.round(v/1e3)+'k';return String(Math.round(v));}
 function niceStep(r){var p=Math.pow(10,Math.floor(Math.log10(r||1))),x=r/p;return (x<=1?1:x<=2?2:x<=5?5:10)*p;}
-var chartState=null;
+var chartState=null,chartSc='plan';
 function renderChart(anim){var m=M(),n=m.n,full=project(m),co=project(m,{unconf:false,req:false}),on=stress.slip||stress.pct,st=on?project(m,{slip:stress.slip,pct:stress.pct}):null;
- var safe=[],i;for(i=0;i<n;i++)safe.push(fwd(m,i,m.cover));
- var W=920,H=340,L=56,R=14,T=14,B=30,bw=(W-L-R)/n;
- var mx=Math.max.apply(null,full.close.concat(co.close,safe,st?st.close:[])),mn=Math.min.apply(null,full.close.concat(st?st.close:[],[0]));
- for(i=0;i<n;i++)mx=Math.max(mx,m.conf[i]+m.unconf[i]+m.req[i]);if(mx<=0)mx=1;
- if(Math.min.apply(null,co.close)<mn)mn=Math.min(mn,-0.3*mx);
- var step=niceStep((mx-mn)/5),top=Math.ceil(mx/step)*step,bot=Math.floor(mn/step)*step;if(top===bot)top=bot+1;
- var y=function(v){return T+(top-v)/(top-bot)*(H-T-B);},x=function(k){return L+bw*(k+.5);},s='<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cp"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'"/></clipPath></defs>';
- if(bot<0)s+='<rect x="'+L+'" y="'+y(0)+'" width="'+(W-L-R)+'" height="'+(y(bot)-y(0))+'" fill="var(--crit)" opacity=".14"/><text x="'+(W-R-4)+'" y="'+(y(bot)-6)+'" text-anchor="end" font-size="11" fill="var(--crit)">stock-out zone</text>';
- for(var v=bot;v<=top+1e-6;v+=step){var z=Math.abs(v)<1e-6;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="rgba(255,255,255,'+(z?'.5':'.12')+')"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+compact(v)+'</text>';}
- var ci=curIdx(m);if(ci>=0&&ci<n)s+='<rect x="'+(L+bw*ci)+'" y="'+T+'" width="'+bw+'" height="'+(H-T-B)+'" fill="var(--mint)" opacity=".10" rx="8"/>';
- s+='<rect id="hl" x="0" y="'+T+'" width="'+bw+'" height="'+(H-T-B)+'" fill="#fff" opacity="0" rx="8"/>';
- var w=Math.min(26,bw*.46);
- for(i=0;i<n;i++){var base=0;[[m.conf[i],'--blue'],[m.unconf[i],'--orange'],[m.req[i],'--mint']].forEach(function(seg){if(seg[0]<=0)return;var y1=y(base+seg[0]),y0=y(base);s+='<rect x="'+(x(i)-w/2)+'" y="'+y1+'" width="'+w+'" height="'+Math.max(1,y0-y1-2)+'" rx="4" fill="var('+seg[1]+')" opacity=".92"/>';base+=seg[0];});
-  s+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="'+(i===ci?'var(--ink)':'var(--muted)')+'"'+(i===ci?' font-weight="700"':'')+'>'+mLab(m,i)+'</text>';}
- var path=function(a){return a.map(function(v,k){return (k?'L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1);}).join(' ');};
- s+='<g clip-path="url(#cp)"><path d="'+path(full.close)+' L'+x(n-1)+' '+y(Math.max(0,bot))+' L'+x(0)+' '+y(Math.max(0,bot))+' Z" fill="url(#ar)"/>';
- s+='<path d="'+path(safe)+'" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 4"/><path d="'+path(co.close)+'" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 5"/>';
- if(st)s+='<path d="'+path(st.close)+'" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-dasharray="7 4"/>';
- s+='<path'+(anim?' class="draw"':'')+' d="'+path(full.close)+'" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></g>';
- for(i=0;i<n;i++)s+='<circle cx="'+x(i)+'" cy="'+y(full.close[i])+'" r="'+(i===n-1?4.5:3)+'" fill="'+(full.close[i]<0?'var(--crit)':'#fff')+'" stroke="#10224f" stroke-width="2"/>';
- $('chart').innerHTML=s;$('lgStress').style.display=st?'':'none';chartState={m:m,full:full,co:co,st:st,L:L,bw:bw,W:W,n:n};
+ var sc=st?'what':chartSc,ser=sc==='what'?st:sc==='conf'?co:full,i,W=920,H=392,L=18,R=18,T=30,base=214,b2top=262,base2=346,bw=(W-L-R)/n,w=Math.min(40,bw*0.62),ci=curIdx(m),s='';
+ Array.prototype.forEach.call($('segChart').children,function(b){b.classList.toggle('on',b.dataset.s===sc);b.style.display=(b.dataset.s==='what'&&!st)?'none':'';});
+ var mx=1,md=1;for(i=0;i<n;i++){mx=Math.max(mx,ser.close[i]);md=Math.max(md,ser.del[i]);}
+ var x=function(k){return L+bw*(k+.5);};
+ if(ci>=0&&ci<n)s+='<rect x="'+(L+bw*ci)+'" y="8" width="'+bw+'" height="'+(H-16)+'" fill="#36e0b6" opacity=".09" rx="10"/>';
+ s+='<rect id="hl" x="0" y="8" width="'+bw+'" height="'+(H-16)+'" fill="#fff" opacity="0" rx="10"/>';
+ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+base+'" y2="'+base+'" stroke="rgba(255,255,255,.35)"/><line x1="'+L+'" x2="'+(W-R)+'" y1="'+base2+'" y2="'+base2+'" stroke="rgba(255,255,255,.35)"/>';
+ s+='<text x="'+L+'" y="20" font-size="12" font-weight="700" fill="var(--muted)" letter-spacing="1">STOCK LEFT AT MONTH END</text><text x="'+L+'" y="'+(b2top-8)+'" font-size="12" font-weight="700" fill="var(--muted)" letter-spacing="1">DELIVERIES ARRIVING</text>';
+ for(i=0;i<n;i++){var c=ser.close[i],col=c<=0?'var(--crit)':c<fwd(m,i,m.cover)*0.98?'var(--warn)':'var(--good)',h=c<=0?10:Math.max(4,c/mx*(base-T-22)),y=c<=0?base:base-h,dl=anim?' class="b" style="animation-delay:'+(i*35)+'ms"':'';
+  s+='<rect'+dl+' x="'+(x(i)-w/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="5" fill="'+col+'"/>';
+  s+='<text x="'+x(i).toFixed(1)+'" y="'+(c<=0?base+26:y-6).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+(c<=0?'var(--crit)':'var(--ink)')+'">'+(c<=0?'OUT':compact(c))+'</text>';
+  var parts=sc==='conf'?[[m.conf[i],'var(--blue)']]:[[m.conf[i],'var(--blue)'],[m.unconf[i],'var(--orange)'],[m.req[i],'var(--mint)']],tot=ser.del[i],yy=base2,shown=0;
+  if(sc==='what'){parts=[[tot,'var(--violet)']];}
+  parts.forEach(function(p){if(p[0]<=0)return;var hh=Math.max(3,p[0]/md*(base2-b2top-18));yy-=hh;s+='<rect x="'+(x(i)-w/2).toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,hh-2).toFixed(1)+'" rx="4" fill="'+p[1]+'"/>';shown+=p[0];});
+  s+='<text x="'+x(i).toFixed(1)+'" y="'+(yy-5).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="600" fill="'+(shown?'var(--ink)':'var(--muted)')+'">'+(shown?compact(shown):'–')+'</text>';
+  s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-22)+'" text-anchor="middle" font-size="11.5" fill="'+(i===ci?'var(--mint)':'var(--muted)')+'"'+(i===ci?' font-weight="700"':'')+'>'+mLab(m,i)+'</text>';
+  if(i===ci)s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--mint)">now</text>';}
+ $('chart').setAttribute('viewBox','0 0 '+W+' '+H);$('chart').innerHTML=s;chartState={m:m,full:full,co:co,st:st,L:L,bw:bw,W:W,n:n};
+ var fo=firstNeg(ser.close,Math.max(0,ci)),low=0;for(i=Math.max(0,ci);i<n;i++)if(ser.close[i]>0&&ser.close[i]<fwd(m,i,m.cover)*0.98)low++;
+ $('chartSay').innerHTML=(fo>=0?'<span class="chip crit">Out of stock</span> Stock runs out in <b>'+mLab(m,fo)+'</b>'+(sc==='conf'?' if only the confirmed deliveries arrive.':sc==='what'?' in this what-if.':' even with every delivery on time.'):'<span class="chip good">No stock-out</span> '+(sc==='conf'?'Confirmed deliveries alone are enough.':sc==='what'?'The plan survives this what-if.':'With every delivery on time, stock never runs out.'))+(low?' '+low+' month'+(low===1?' is':'s are')+' below your safety cover (amber).':'');
  var out=$('stressOut');
- if(!st)out.textContent='Move a slider to see what happens.';
+ if(!st)out.textContent='Move a slider and the bars above change.';
  else{var ng=firstNeg(st.close,Math.max(0,ci)),lo=Math.min.apply(null,st.close.slice(Math.max(0,Math.min(ci,n-1))));
   out.innerHTML=ng<0?'<span class="chip good">Plan holds</span> No stock-out. Lowest stock '+fmt(lo)+esc(U(m))+'.':'<span class="chip crit">Stock-out</span> Stock runs out in <b>'+mLab(m,ng)+'</b>, short by '+fmt(-st.close[ng])+esc(U(m))+'.';}}
 function tipAt(ev){var c=chartState;if(!c)return;var svg=$('chart'),r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*c.W,i=Math.floor((px-c.L)/c.bw);
@@ -934,6 +932,7 @@ bind('btnApply','click',function(){var t=$('applyT');if(!applyArm){applyArm=true
 bind('btnCopyPlan','click',function(){var done=function(ok){$('copyPT').textContent=ok?'Copied':'Copy not allowed here';setTimeout(function(){$('copyPT').textContent='Copy for Planning';},2000);};try{navigator.clipboard.writeText(planText(M())).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}});
 bind('pBack','click',function(){pI--;renderToday();});bind('pNext','click',function(){pI++;renderToday();});bind('pReplay','click',playScene);
 $('tips').addEventListener('click',function(e){var b=e.target.closest('button[data-step]');if(!b)return;pI=+b.dataset.step;renderToday();$('player').scrollIntoView({behavior:'smooth',block:'start'});});
+$('segChart').addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b||b.dataset.s==='what')return;chartSc=b.dataset.s;if(stress.slip||stress.pct){stress={slip:0,pct:0};$('slip').value=0;$('pct').value=0;$('slipV').textContent='0';$('pctV').textContent='0%';}renderChart(true);});
 bind('btnPoster','click',openPoster);bind('btnDl','click',dlPoster);bind('btnPClose','click',function(){$('ovPoster').classList.remove('on');});
 bind('btnGuide','click',function(){showGuide(0);});bind('gBack','click',function(){showGuide(gI-1);});bind('gNext','click',function(){if(gI===GUIDE.length-1)closeGuide();else showGuide(gI+1);});
 $('ovGuide').addEventListener('click',function(e){if(e.target===this)closeGuide();});$('ovPoster').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
