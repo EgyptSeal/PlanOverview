@@ -200,6 +200,7 @@ table.plain{border-collapse:collapse;width:100%;font-size:14px}
 .note{border-radius:16px;padding:11px 13px;background:rgba(54,224,182,.1);border:1px solid rgba(54,224,182,.3);font-size:14.5px;margin:0 0 12px}
 </style>
   <div class="glass"><h2><svg class="ic"><use href="#i-phone"/></svg>Waiting for supplier confirmation</h2><p class="sub">Ordered, but no confirmed date yet.</p><div class="list" id="actChase"></div></div>
+  <div class="glass" id="supCard" style="display:none"><h2><svg class="ic"><use href="#i-truck"/></svg>By supplier</h2><p class="sub">Delivery lines as read from the planning sheet.</p><div style="overflow-x:auto"><table class="plain" id="supTbl"></table></div></div>
   <div class="glass"><h2><svg class="ic"><use href="#i-cart"/></svg>Order calendar</h2><p class="sub">Order-by date is the start of the delivery month minus the lead time.</p><div id="actOrder"></div></div>
   <div class="glass"><h2><svg class="ic"><use href="#i-spark"/></svg>Is planning asking for the right quantity?</h2><p class="sub">Asked by planning, against the least that keeps your safety cover. Late months stay as asked.</p><p class="note" id="smartNote"></p><div style="overflow-x:auto"><table class="plain" id="smartTbl"></table></div></div>
   <div class="glass"><h2><svg class="ic"><use href="#i-file"/></svg>Contract volumes</h2><p class="sub">Volume per quarter and the latest date to sign.</p><div style="overflow-x:auto"><table class="plain" id="conTbl"></table></div></div>
@@ -292,8 +293,15 @@ var DEF={id:'mh-high-pro',name:'MH & High Pro',unit:'kg',start:'2026-11',n:14,op
  req:[0,0,0,800000,400000,0,1000000,500000,500000,500000,500000,500000,500000,500000],
  cons:[499510,629270,320239,626482,574320,342058,365118,558440,476059,462987,625345,459711,423722,476504],
  lead:4,cover:1.5,lot:25000,price:0};
+var DEF2={id:'sheet-15-dec',name:'New sheet 15 Dec',unit:'kg',start:'2026-12',n:13,opening:187575,
+ conf:[150000,900000,860000,450000,500000,100000,0,0,0,0,0,0,0],
+ unconf:[0,0,0,400000,400000,313000,0,0,0,0,0,0,0],
+ req:[0,0,0,0,0,0,0,600000,500000,500000,500000,400000,400000],
+ cons:[323221,486058,518504,437785,319990,347158,568976,516841,506781,683447,525909,434633,486850],
+ lines:[{name:'Cefetra',st:'conf',q:[150000,300000,150000]},{name:'EPI',st:'conf',q:[0,300000,25000,150000,100000]},{name:'FIT',st:'conf',q:[0,300000,335000]},{name:'Hoogwegt',st:'conf',q:[0,0,200000,300000,200000]},{name:'Lactalis',st:'unconf',q:[0,0,0,400000,400000,313000]},{name:'Bdairy',st:'conf',q:[0,0,150000,0,200000,100000]}],
+ lead:4,cover:1.5,lot:25000,price:0};
 var ROWS=[['conf','Confirmed ETD','var(--blue)'],['unconf','Still not confirmed','var(--orange)'],['req','Requirements','var(--mint)'],['cons','Planned consumption','']];
-var S={mats:[JSON.parse(JSON.stringify(DEF))],cur:DEF.id};
+var S={mats:[JSON.parse(JSON.stringify(DEF)),JSON.parse(JSON.stringify(DEF2))],cur:DEF.id};
 var stress={slip:0,pct:0},selM=null,lastTips=[];
 var db=null,dbOk=false,saveT=null,saving=false,pendingSave=false,sampler=null,aiState='wait';
 var $=function(id){return document.getElementById(id);};
@@ -305,8 +313,10 @@ function M(){for(var i=0;i<S.mats.length;i++)if(S.mats[i].id===S.cur)return S.ma
 function clean(o){var m={};m.id=String(o.id||('m'+Date.now()));m.name=String(o.name||'Material').slice(0,60);m.unit=String(o.unit==null?'':o.unit).slice(0,12);
  m.start=/^\d{4}-\d{2}$/.test(o.start)?o.start:DEF.start;m.n=Math.min(24,Math.max(3,Math.round(num(o.n))||14));m.opening=num(o.opening);
  ['conf','unconf','req','cons'].forEach(function(k){var a=Array.isArray(o[k])?o[k]:[];m[k]=[];for(var i=0;i<m.n;i++)m[k].push(Math.max(0,num(a[i])));});
+ m.lines=[];(Array.isArray(o.lines)?o.lines:[]).slice(0,20).forEach(function(l){if(!l)return;var q=[];for(var i=0;i<m.n;i++)q.push(Math.max(0,num((l.q||[])[i])));m.lines.push({name:String(l.name||'Line').slice(0,40),st:l.st==='unconf'?'unconf':'conf',q:q});});
  m.lead=Math.min(18,Math.max(0,Math.round(num(o.lead))));m.cover=Math.min(6,Math.max(0,num(o.cover)));m.lot=Math.max(1,num(o.lot)||1);m.price=Math.max(0,num(o.price));return m;}
 function U(m){return m.unit?(' '+m.unit):'';}
+function who(m,i,st){var a=[];(m.lines||[]).forEach(function(l){if(l.st===st&&l.q[i]>0)a.push(l.name);});return a.length?' ('+a.join(', ')+')':'';}
 
 /* ---------- dates ---------- */
 function ym(m){var p=m.start.split('-');return {y:+p[0],mo:+p[1]};}
@@ -351,10 +361,12 @@ function impact(m,i,k){var ci=Math.max(0,curIdx(m)),p=project(m,{skip:{i:i,k:k}}
 function suggestions(m){var out=[],ci=Math.max(0,curIdx(m)),sp=smartPlan(m),cu=project(m,{req:false}),full=project(m),i,lot=Math.max(1,m.lot);
  for(i=0;i<m.n;i++){if(m.unconf[i]<=0)continue;var q=fmt(m.unconf[i])+U(m);
   if(i<ci){out.push({sev:2,icon:'file',title:'Update '+mLab(m,i)+': '+q+' was never confirmed',why:'That month is over. Enter what really arrived in the Data tab so the plan stays correct.'});continue;}
-  var im=impact(m,i,'unconf');out.push({sev:im.bad?(im.at-ci<=1?3:2):1,icon:'phone',title:'Get a confirmed date for the '+q+' due in '+mLab(m,i),why:im.txt+' Ask Planning for the supplier’s confirmed ETD and escalate to the supplier if it stays open.',btn:{act:'conf',i:i,label:'ETD confirmed'}});}
+  var im=impact(m,i,'unconf');out.push({sev:im.bad?(im.at-ci<=1?3:2):1,icon:'phone',title:'Get a confirmed date for the '+q+' due in '+mLab(m,i)+who(m,i,'unconf'),why:im.txt+' Ask Planning for the supplier’s confirmed ETD and escalate to the supplier if it stays open.',btn:{act:'conf',i:i,label:'ETD confirmed'}});}
  var fr=m.n;for(i=0;i<m.n;i++)if(daysTo(orderBy(m,i))>=0){fr=i;break;}
  var lo=0,ng=-1;for(i=ci;i<Math.min(fr,m.n);i++){if(cu.close[i]<lo)lo=cu.close[i];if(ng<0&&cu.close[i]<-0.5)ng=i;}
  if(ng>=0){var need=Math.ceil(-lo/lot)*lot;out.push({sev:3,icon:'bolt',title:'Express supply needed: at least '+fmt(need)+U(m)+' before the end of '+mLab(m,Math.max(ng,fr-1)),why:'What is already ordered runs out in '+mLab(m,ng)+'. A normal order placed today lands about '+dLab(arriveIfToday(m))+', which is too late. Ask the supplier for stock on hand or a faster shipment, or use a second source.'});}
+ var tI=-1,tC=9;for(i=ci;i<Math.min(fr,m.n-1);i++){if(full.close[i]<0)continue;var cv=cover(m,i,full.close[i]);if(cv<tC){tC=cv;tI=i;}}
+ if(tI>=0&&tC<0.5)out.push({sev:tC<0.25?3:2,icon:'alert',title:'Stock is very thin at the end of '+mLab(m,tI)+': only '+fmt(full.close[tI])+U(m)+' left',why:'That is '+tC.toFixed(1)+' months of cover, even with every delivery on time. Any delay in the '+mLab(m,tI+1)+' deliveries'+who(m,tI+1,'conf')+who(m,tI+1,'unconf')+' stops production. Ask Planning to bring part of them forward.'});
  for(i=0;i<m.n;i++){if(m.req[i]<=0)continue;var d=daysTo(orderBy(m,i)),qq=fmt(m.req[i])+U(m),im2;
   if(i<ci){out.push({sev:2,icon:'file',title:'Update '+mLab(m,i)+': '+qq+' was never ordered',why:'That month is over. Correct the plan in the Data tab.'});continue;}
   if(d<0){im2=impact(m,i,'req');out.push({sev:im2.bad?3:2,icon:'alert',title:'Place the '+mLab(m,i)+' order now: '+qq+', '+(-d)+' days late',why:'It should have been ordered by '+dLab(orderBy(m,i))+'. '+im2.txt,btn:{act:'order',i:i,label:'Mark ordered'}});}
@@ -442,7 +454,7 @@ function hideTip(){$('tipBox').style.display='none';var hl=document.getElementBy
 /* ---------- ORDERS ---------- */
 function renderOrders(){var m=M(),ci=curIdx(m),ch='',or='',i,og=[[],[],[]],oq=[0,0,0];
  for(i=0;i<m.n;i++){if(m.unconf[i]<=0)continue;var im=impact(m,i,'unconf'),past=i<ci,cls=(past||im.bad)?'crit':'warn';
-  ch+='<div class="row '+cls+'"><div class="b">'+ic('phone')+'</div><div><div class="t">'+fmt(m.unconf[i])+esc(U(m))+' due '+mLab(m,i)+'</div><div class="m">'+(past?'Month is over. Update the numbers. ':'')+esc(im.txt)+'</div></div><button type="button" data-act="conf" data-i="'+i+'">'+ic('check')+'Confirmed</button></div>';}
+  ch+='<div class="row '+cls+'"><div class="b">'+ic('phone')+'</div><div><div class="t">'+fmt(m.unconf[i])+esc(U(m))+' due '+mLab(m,i)+esc(who(m,i,'unconf'))+'</div><div class="m">'+(past?'Month is over. Update the numbers. ':'')+esc(im.txt)+'</div></div><button type="button" data-act="conf" data-i="'+i+'">'+ic('check')+'Confirmed</button></div>';}
  for(i=0;i<m.n;i++){if(m.req[i]<=0)continue;var ob=orderBy(m,i),d=daysTo(ob),cl=d<0?'crit':d<=30?'warn':'good';
   var gi=d<0?0:d<=30?1:2;oq[gi]+=m.req[i];og[gi].push('<div class="row '+cl+'"><div class="b">'+ic(d<0?'alert':d<=30?'clock':'cal')+'</div><div><div class="t">'+fmt(m.req[i])+esc(U(m))+' for '+mLab(m,i)+' <span class="chip '+cl+'">'+(d<0?(-d)+' days late':d===0?'Order today':d+' days left')+'</span></div><div class="m">Order by '+dLab(ob)+(d<0?'. Ordered today it lands about '+dLab(arriveIfToday(m))+'.':'.')+'</div></div><button type="button" data-act="order" data-i="'+i+'">'+ic('check')+'Ordered</button></div>');}
  var GL=[['Late','g3'],['Due in the next 30 days','g2'],['Later','g0']];
@@ -451,6 +463,9 @@ function renderOrders(){var m=M(),ci=curIdx(m),ch='',or='',i,og=[[],[],[]],oq=[0
   else or+='<details class="more"'+(og[0].length+og[1].length?'':' open')+'><summary><span class="grp '+GL[i][1]+'" style="margin:0"><i></i>'+hd+'</span></summary><div class="in">'+og[i].join('')+'</div></details>';}
  $('actChase').innerHTML=ch||'<p class="sub" style="margin:0">Nothing is waiting for confirmation.</p>';
  $('actOrder').innerHTML=or||'<p class="sub" style="margin:0">No open orders to place.</p>';
+ var ln=(m.lines||[]).filter(function(l){return sum(l.q)>0;});$('supCard').style.display=ln.length?'':'none';
+ if(ln.length){var sr='';ln.forEach(function(l){var f=-1,la=-1;l.q.forEach(function(v,k){if(v>0){if(f<0)f=k;la=k;}});sr+='<tr><td>'+esc(l.name)+'<br><span class="chip '+(l.st==='unconf'?'warn':'good')+'">'+(l.st==='unconf'?'Not confirmed':'Confirmed')+'</span></td><td>'+fmt(sum(l.q))+'</td><td>'+mLab(m,f)+(la>f?' to '+mLab(m,la):'')+'</td></tr>';});
+  $('supTbl').innerHTML='<thead><tr><th>Supplier</th><th>Volume</th><th>Deliveries</th></tr></thead><tbody>'+sr+'</tbody>';}
  var sp=smartPlan(m),full=project(m),rows='',tp=0,ts=0;
  for(i=0;i<m.n;i++){if(m.req[i]<=0&&sp.q[i]<=0)continue;tp+=m.req[i];ts+=sp.q[i];var df=sp.q[i]-m.req[i];
   rows+='<tr><td>'+mLab(m,i)+(sp.reach[i]?'':' <span class="chip crit">late</span>')+'</td><td>'+fmt(m.req[i])+'</td><td>'+fmt(sp.q[i])+'</td><td class="'+(df<0?'pos':df>0?'negt':'')+'">'+(df>0?'+':'')+(df===0?'0':fmt(df))+'</td></tr>';}
@@ -482,26 +497,29 @@ function derived(anim){renderHead();renderToday();renderStrip();renderChart(anim
 function all(){fillRules();buildGrid();derived(true);}
 
 /* ---------- picture reading ---------- */
-var PROMPT='You are reading a picture of a monthly supply planning sheet for one material. Copy every monthly number exactly as printed. Reply with ONLY one JSON object, no other text, in this shape: {"material":"","unit":"","months":["YYYY-MM"],"opening_stock":[],"planned_delivery":[],"planned_consumption":[],"still_not_confirmed":[],"confirmed_etd":[],"requirements":[],"total_delivery":null,"total_consumption":null}. Rules: every array has exactly one number per month column, in the same order as "months" (do not include the Total column). Month headers like Nov-26 mean "2026-11". Blank cells and "-" are 0. Numbers are plain integers without thousand separators. "opening_stock" is the row called Opening SOH or opening stock. If a row is not on the sheet, give an array of zeros. "material" is the product or group label printed beside the rows (it may be written vertically, one word per line), or "". "unit" is the unit if printed, else "". total_delivery and total_consumption are the printed Total cells of those rows, or null. Do not calculate, fix or guess any number.';
+var PROMPT='You are reading a picture of a monthly supply planning sheet for one material. The picture may have a dark or a light background. Copy every monthly number exactly as printed. Reply with ONLY one JSON object, no other text, in this shape: {"material":"","unit":"","months":["YYYY-MM"],"opening_stock":[],"planned_delivery":[],"planned_consumption":[],"delivery_lines":[{"name":"","not_confirmed":false,"values":[]}],"requirements":[],"total_delivery":null,"total_consumption":null}. Rules: every array has exactly one number per month column, in the same order as "months"; never include the Total column. Month headers like Nov-26 mean "2026-11". Keep each number under the month column it is printed in; a blank cell or "-" is 0, so rows that start late or end early have zeros in the empty months. Numbers are plain integers without thousand separators. "opening_stock" is the row called Opening SOH or opening stock. "delivery_lines" are all the rows under the main block that split the planned delivery, one entry per row: they may be status rows (such as Confirmed ETD, Still Not Confirmed) or supplier names (any company name). Put the row label in "name" without any bracketed note. Set "not_confirmed" to true when the label says not confirmed, still not confirmed, unconfirmed or tentative, else false. Do NOT put the row called Requirements in delivery_lines; put it in "requirements". If a row is not on the sheet, use an array of zeros, or [] for delivery_lines. "material" is the product or group label printed beside the main rows (it may be written vertically), or "" if none. "unit" is the unit if printed, else "". total_delivery and total_consumption are the printed Total cells of the planned delivery and planned consumption rows, or null. Do not calculate, fix or guess any number.';
 function aiMsg(t,cls){var e=$('aiMsg');e.textContent=t;e.style.color=cls==='bad'?'var(--warn)':cls==='ok'?'var(--good)':'var(--muted)';}
 function shrink(file){return new Promise(function(res){var img=new Image(),u=URL.createObjectURL(file);
- img.onload=function(){var mx=2600,w=img.naturalWidth,h=img.naturalHeight;if(w<=mx&&h<=mx&&file.size<3500000){res(file);return;}
-  var k=Math.min(1,mx/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  c.toBlob(function(b){res(b||file);},'image/jpeg',.92);};
+ img.onload=function(){try{var mx=2600,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,mx/Math.max(w,h))*(Math.max(w,h)<1400?1.6:1);
+  var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);
+  c.toBlob(function(b){res(b||file);},'image/png');}catch(e){res(file);}};
  img.onerror=function(){res(file);};img.src=u;});}
 function parseJson(t){t=String(t||'');var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)throw new Error('no json');return JSON.parse(t.slice(a,b+1));}
 var pending=null;
-function readPic(file){if(!file||!/^image\//.test(file.type)){aiMsg('That file is not a picture. Choose a PNG or JPG.','bad');return;}
+function readPic(file){if(!file||!(/^image\//.test(file.type)||/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name||''))){aiMsg('That file is not a picture. Choose a PNG or JPG.','bad');return;}
  $('review').innerHTML='';pending=null;var sc=$('scan');try{$('scanImg').src=URL.createObjectURL(file);sc.style.display='block';}catch(e){}
  if(!sampler){aiMsg(aiState==='wait'?'The picture reader is still starting. Try again in a few seconds.':'Picture reading is not available in this view. Open the planner in Claude and allow it to ask Claude, or type the numbers in the table below.','bad');return;}
  sc.classList.add('busy');aiMsg('Reading the sheet… this takes a few seconds.');
- shrink(file).then(function(blob){return sampler(PROMPT,{images:[blob],cache:false});}).then(function(r){sc.classList.remove('busy');
-  var j;try{j=parseJson(r&&r.text);}catch(e){aiMsg('The sheet could not be read clearly. Try a sharper, straight picture of the table.','bad');return;}
-  review(j);},function(e){sc.classList.remove('busy');var c=e&&e.code;aiMsg(c==='not_granted'?'Picture reading was not allowed. Type the numbers in the table below instead.':c==='rate_limited'?'Too many requests right now. Wait a minute and try again.':'The picture could not be read. Check the connection and try again.','bad');});}
+ shrink(file).then(function(blob){return sampler(PROMPT,{images:[blob],cache:false,modelTier:'complex'});}).then(function(r){sc.classList.remove('busy');
+  var j;try{j=parseJson(r&&r.text);}catch(e){aiMsg('The sheet was read but the answer was not a clean table. Choose the picture once more.','bad');return;}
+  try{review(j);}catch(e2){aiMsg('The sheet was read but could not be laid out ('+(e2&&e2.message||'unknown')+'). Choose the picture once more.','bad');}},function(e){sc.classList.remove('busy');var c=e&&e.code;aiMsg(c==='not_granted'?'Picture reading was not allowed. Type the numbers in the table below instead.':c==='rate_limited'?'Too many requests right now. Wait a minute and try again.':'The picture could not be read'+(e&&e.message?' ('+String(e.message).slice(0,120)+')':'')+'. Try again.','bad');});}
 function arr(j,k,n){var a=Array.isArray(j[k])?j[k]:[],o=[];for(var i=0;i<n;i++)o.push(Math.max(0,num(a[i])));return o;}
 function review(j){var months=(Array.isArray(j.months)?j.months:[]).filter(function(x){return /^\d{4}-\d{2}$/.test(x);});
  if(months.length<3){aiMsg('No monthly columns were found in this picture. Make sure the month headers are visible.','bad');return;}
- var n=Math.min(24,months.length),open=arr(j,'opening_stock',n),pd=arr(j,'planned_delivery',n),cons=arr(j,'planned_consumption',n),un=arr(j,'still_not_confirmed',n),cf=arr(j,'confirmed_etd',n),rq=arr(j,'requirements',n),i,notes=[],seq=true;
+ var n=Math.min(24,months.length),open=arr(j,'opening_stock',n),pd=arr(j,'planned_delivery',n),cons=arr(j,'planned_consumption',n),un=arr(j,'still_not_confirmed',n),cf=arr(j,'confirmed_etd',n),rq=arr(j,'requirements',n),i,notes=[],seq=true,lines=[];
+ (Array.isArray(j.delivery_lines)?j.delivery_lines:[]).slice(0,20).forEach(function(l){if(!l)return;var nm=String(l.name||'').replace(/\s+/g,' ').trim(),q=arr(l,'values',n);if(!sum(q))return;if(/^requirement/i.test(nm)){for(var k=0;k<n;k++)rq[k]+=q[k];return;}
+  var nc=l.not_confirmed===true||/not\s*confirm|unconfirm|tentative/i.test(nm);nm=nm.replace(/\s*\(.*?\)\s*/g,' ').trim().slice(0,40)||'Line';for(var k2=0;k2<n;k2++){if(nc)un[k2]+=q[k2];else cf[k2]+=q[k2];}lines.push({name:nm,st:nc?'unconf':'conf',q:q});});
+ if(lines.length&&lines.every(function(l){return /confirm/i.test(l.name);}))lines=[];
  for(i=1;i<n;i++){var a=months[i-1].split('-'),b=months[i].split('-');if((+b[0]-+a[0])*12+(+b[1]-+a[1])!==1)seq=false;}
  var filled=0;for(i=0;i<n;i++){if(cf[i]+un[i]+rq[i]===0&&pd[i]>0){rq[i]=pd[i];filled++;}}
  var rollBad=[],splitBad=[];for(i=0;i<n;i++){if(i<n-1&&sum(open)>0&&Math.abs(open[i]+pd[i]-cons[i]-open[i+1])>2)rollBad.push(i);if(sum(pd)>0&&Math.abs(cf[i]+un[i]+rq[i]-pd[i])>2)splitBad.push(i);}
@@ -511,20 +529,21 @@ function review(j){var months=(Array.isArray(j.months)?j.months:[]).filter(funct
  if(!seq)add(false,'The months are not in a clean sequence. Check the first month after loading.');
  if(sum(open)>0)add(!rollBad.length,rollBad.length?'Stock does not add up after '+rollBad.map(lab).join(', ')+'. Check those numbers.':'Opening stock + deliveries − consumption matches the next month for every month.');
  else add(false,'No opening stock row was found. Enter the opening stock after loading.');
- if(sum(pd)>0)add(!splitBad.length,splitBad.length?'Confirmed + not confirmed + requirements does not equal planned delivery in '+splitBad.map(lab).join(', ')+'.':'Confirmed + not confirmed + requirements equals planned delivery every month.');
+ if(sum(pd)>0)add(!splitBad.length,splitBad.length?'The delivery rows do not add up to planned delivery in '+splitBad.map(lab).join(', ')+'.':'The delivery rows add up to planned delivery every month.');
  var td=num(j.total_delivery),tcn=num(j.total_consumption);
  if(td>0)add(Math.abs(td-sum(pd))<=2,Math.abs(td-sum(pd))<=2?'Delivery total matches the sheet: '+fmt(td)+'.':'Delivery total on the sheet is '+fmt(td)+' but the months add to '+fmt(sum(pd))+'.');
  if(tcn>0)add(Math.abs(tcn-sum(cons))<=n,Math.abs(tcn-sum(cons))<=n?'Consumption total matches the sheet: '+fmt(tcn)+'.':'Consumption total on the sheet is '+fmt(tcn)+' but the months add to '+fmt(sum(cons))+'.');
  if(filled)add(false,filled+' planned deliveries had no status on the sheet. They were loaded as not ordered yet.');
  var name=String(j.material||'').replace(/\s+/g,' ').trim().slice(0,60)||'New material',cur=M();
- pending={name:name,unit:String(j.unit||'').trim().slice(0,12)||cur.unit,start:months[0],n:n,opening:open[0],conf:cf,unconf:un,req:rq,cons:cons};
+ pending={name:name,unit:String(j.unit||'').trim().slice(0,12)||cur.unit,start:months[0],n:n,opening:open[0],conf:cf,unconf:un,req:rq,cons:cons,lines:lines};
+ if(lines.length)add(true,lines.length+' supplier lines found: '+lines.map(function(l){return l.name+(l.st==='unconf'?' (not confirmed)':'');}).join(', ')+'.');
  var rowsH=[['Opening stock',open],['Confirmed ETD',cf],['Still not confirmed',un],['Requirements',rq],['Consumption',cons]].map(function(r){return '<tr><td>'+r[0]+'</td>'+r[1].map(function(v){return '<td>'+(v?fmt(v):'-')+'</td>';}).join('')+'</tr>';}).join('');
  var hd='<tr><th>'+esc(name)+'</th>';for(i=0;i<n;i++)hd+='<th>'+lab(i)+'</th>';
  var allOk=chk.join('').indexOf('class="no"')<0;aiMsg(allOk?'Read complete. Every check passed.':'Read complete. Please look at the amber checks before you use it.',allOk?'ok':'bad');
  $('review').innerHTML='<div class="checks">'+chk.join('')+'</div><div class="gridScroll"><table class="grid"><thead>'+hd+'</tr></thead><tbody>'+rowsH+'</tbody></table></div><div class="mat" style="margin-top:12px"><button type="button" class="pri" id="useNew">'+ic('check')+'Use as a new material</button><button type="button" id="useRep">Replace “'+esc(cur.name)+'”</button><button type="button" id="useNo">Discard</button></div>';}
 function applyPending(replace){if(!pending)return;var cur=M(),p=pending,m;
- if(replace){m=clean({id:cur.id,name:cur.name,unit:p.unit,start:p.start,n:p.n,opening:p.opening,conf:p.conf,unconf:p.unconf,req:p.req,cons:p.cons,lead:cur.lead,cover:cur.cover,lot:cur.lot,price:cur.price});S.mats[S.mats.indexOf(cur)]=m;}
- else{m=clean({id:'m'+Date.now().toString(36),name:p.name,unit:p.unit,start:p.start,n:p.n,opening:p.opening,conf:p.conf,unconf:p.unconf,req:p.req,cons:p.cons,lead:cur.lead,cover:cur.cover,lot:cur.lot,price:0});S.mats.push(m);S.cur=m.id;}
+ if(replace){m=clean({id:cur.id,name:cur.name,unit:p.unit,start:p.start,n:p.n,opening:p.opening,conf:p.conf,unconf:p.unconf,req:p.req,cons:p.cons,lines:p.lines,lead:cur.lead,cover:cur.cover,lot:cur.lot,price:cur.price});S.mats[S.mats.indexOf(cur)]=m;}
+ else{m=clean({id:'m'+Date.now().toString(36),name:p.name,unit:p.unit,start:p.start,n:p.n,opening:p.opening,conf:p.conf,unconf:p.unconf,req:p.req,cons:p.cons,lines:p.lines,lead:cur.lead,cover:cur.cover,lot:cur.lot,price:0});S.mats.push(m);S.cur=m.id;}
  pending=null;selM=null;$('review').innerHTML='';$('scan').style.display='none';aiMsg('Plan loaded. Open Today to see what to do.','ok');all();changed();go('today');}
 
 /* ---------- saving ---------- */
@@ -559,7 +578,7 @@ bind('btnDel','click',function(){var b=$('btnDel');if(!delArm){delArm=true;b.tex
   else if(r[1]==='name'&&!v.trim())return;m[r[1]]=v;if(r[1]==='unit')buildGrid();derived();changed();});});
 bind('rPrice','change',function(e){if(e.target.value===''){M().price=0;derived();changed();}});
 bind('hzStart','change',function(e){if(/^\d{4}-\d{2}$/.test(e.target.value)){M().start=e.target.value;selM=null;buildGrid();derived();changed();}});
-bind('hzN','change',function(e){var m=M(),n=Math.min(24,Math.max(3,Math.round(num(e.target.value))||m.n));e.target.value=n;['conf','unconf','req','cons'].forEach(function(k){while(m[k].length<n)m[k].push(0);m[k].length=n;});m.n=n;selM=null;buildGrid();derived();changed();});
+bind('hzN','change',function(e){var m=M(),n=Math.min(24,Math.max(3,Math.round(num(e.target.value))||m.n));e.target.value=n;['conf','unconf','req','cons'].forEach(function(k){while(m[k].length<n)m[k].push(0);m[k].length=n;});(m.lines||[]).forEach(function(l){while(l.q.length<n)l.q.push(0);l.q.length=n;});m.n=n;selM=null;buildGrid();derived();changed();});
 var grid=$('grid');
 grid.addEventListener('input',function(e){var t=e.target,m=M();if(t.id==='g-open')m.opening=num(t.value);else if(t.dataset.r!=null)m[ROWS[+t.dataset.r][0]][+t.dataset.i]=Math.max(0,num(t.value));else return;derived();changed();});
 grid.addEventListener('focusin',function(e){if(e.target.tagName==='INPUT')e.target.select();});
